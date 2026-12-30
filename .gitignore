@@ -1,0 +1,21 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+# Terraform state holds the database password.
+infra/.terraform/
+infra/*.tfstate*
+.tools/
+replay/
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/*.tsbuildinfo
+# Local settings and plans
+.claude/
+*.tfvars
+*.tfplan

@@ -1,0 +1,24 @@
+# Tests run against the same Postgres version as production, beside the image build. If they fail, nothing is deployed.
+steps:
+  - id: database
+    name: gcr.io/cloud-builders/docker
+    args: [run, -d, --name, pg, --network, cloudbuild, -e, POSTGRES_PASSWORD=test, "pgvector/pgvector:pg17"]
+  - id: test
+    waitFor: [database]
+    name: ghcr.io/astral-sh/uv:0.13-python3.13-trixie-slim
+    entrypoint: bash
+    env: ["TEST_DATABASE_URL=postgresql://postgres:test@pg:5432/postgres", "UV_PROJECT_ENVIRONMENT=/tmp/venv"]
+    args:
+      - -c
+      - |
+        uv sync --frozen --quiet
+        for i in $(seq 60); do (echo > /dev/tcp/pg/5432) 2>/dev/null && break; sleep 1; done; sleep 2
+        uv run --frozen ruff check src tests && uv run --frozen pytest -q --timeout 60
+  - id: image
+    waitFor: ["-"]
+    name: gcr.io/cloud-builders/docker
+    env: [DOCKER_BUILDKIT=1]
+    args: [build, -t, "$_IMAGE", .]
+images: ["$_IMAGE"]
+options:
+  logging: CLOUD_LOGGING_ONLY

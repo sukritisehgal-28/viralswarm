@@ -1,0 +1,188 @@
+{
+ "total": {
+  "alarms": 313,
+  "useful": 38,
+  "not_useful": 275,
+  "unjudged": 0,
+  "days": 187.0,
+  "false_per_day": 1.47,
+  "labelled_by": "Claude, from the headline only; not checked by a second person"
+ },
+ "cases": [
+  {
+   "name": "demure",
+   "title": "Very demure, very mindful",
+   "use": "tune",
+   "start": "2024-08-02T00:00:00+00:00",
+   "end": "2024-09-01T00:00:00+00:00",
+   "days": 30.0,
+   "articles": 39927,
+   "deal": "2024-08-19",
+   "deal_note": "Verizon's sponsored post",
+   "first_article": "2024-08-12T17:00:00+00:00",
+   "first_alarm": {
+    "at": "2024-08-13T20:00:00+00:00",
+    "story": 247,
+    "title": "How TikTok became 'very demure, very mindful'",
+    "voices": 6,
+    "score": 49,
+    "pair": [
+     "demure",
+     "mindful"
+    ],
+    "is_case": true,
+    "urls": [
+     "https://www.dailydot.com/memes/demure-tiktok-meme-very-mindful/",
+     "https://thetab.com/uk/2024/08/13/heres-why-youre-suddenly-seeing-very-demure-very-mindful-all-over-tiktok-and-twitter-380197",
+     "https://www.capitalfm.com/news/tiktok-very-demure-very-mindful-meaning-original/"
+    ],
+    "useful": true
+   },
+   "days_before_deal": 5.2,
+   "alarms": 64
+  },
+  {
+   "name": "moodeng",
+   "title": "Moo Deng the pygmy hippo",
+   "use": "tune",
+   "start": "2024-09-02T00:00:00+00:00",
+   "end": "2024-10-06T00:00:00+00:00",
+   "days": 34.0,
+   "articles": 43051,
+   "deal": "2024-09-25",
+   "deal_note": "Nanyang sandals",
+   "first_article": "2024-09-12T08:30:00+00:00",
+   "first_alarm": {
+    "at": "2024-09-13T14:00:00+00:00",
+    "story": 233,
+    "title": "Moo-Deng: Thailand zoo asks visitors to not harass viral baby hippo",
+    "voices": 8,
+    "score": 71,
+    "pair": [
+     "baby",
+     "hippo"
+    ],
+    "is_case": true,
+    "urls": [
+     "https://www.yahoo.com/news/baby-hippo-goes-viral-on-tiktok-doubles-thai-zoos-visitor-count-205918220.html",
+     "https://www.wokv.com/news/national/baby-hippo-goes/DJULEMTUAQL4FGN4B247S4NCBI/",
+     "https://www.straitstimes.com/asia/se-asia/viral-baby-hippo-moo-deng-harassed-by-visitors-zoo-chief-vows-action"
+    ],
+    "useful": true
+   },
+   "days_before_deal": 11.4,
+   "alarms": 56
+  },
+  {
+   "name": "ibiza",
+   "title": "Ibiza Final Boss",
+   "use": "tune",
+   "start": "2025-08-02T00:00:00+00:00",
+   "end": "2025-09-01T00:00:00+00:00",
+   "days": 30.0,
+   "articles": 39786,
+   "deal": "2025-08-21",
+   "deal_note": "boohooMAN T-shirts, reported by this date",
+   "first_article": "2025-08-05T12:15:00+00:00",
+   "first_alarm": {
+    "at": "2025-08-06T16:00:00+00:00",
+    "story": 80,
+    "title": "Who is the Ibiza final boss who has gone viral for his haircut?",
+    "voices": 6,
+    "score": 60,
+    "pair": [
+     "boss",
+     "final"
+    ],
+    "is_case": true,
+    "urls": [
+     "https://thetab.com/2025/08/05/youve-seen-his-face-and-that-haircut-everywhere-but-who-is-the-ibiza-final-boss",
+     "https://www.ibtimes.co.uk/what-ibiza-final-boss-real-identity-viral-star-unique-hat-fiery-dance-moves-revealed-1740361",
+     "https://www.dailymail.co.uk/news/article-14975615/Ibiza-party-internet-sensation-haircut-dance-girlfriend.html"
+    ],
+    "useful": true
+   },
+   "days_before_deal": 14.3,
+   "alarms": 36
+  },
+  {
+   "name": "hawktuah",
+   "title": "Hawk Tuah",
+   "use": "test",
+   "start": "2024-06-09T00:00:00+00:00",
+   "end": "2024-07-11T00:00:00+00:00",
+   "days": 32.0,
+   "articles": 42292,
+   "deal": "2024-06-26",
+   "deal_note": "Fathead Threads hats, on sale by this date",
+   "first_article": "2024-06-18T23:30:00+00:00",
+   "first_alarm": {
+    "at": "2024-06-23T17:00:00+00:00",
+    "story": 273,
+    "title": "Joe Rogan reacts to viral 'hawk tuah' girl",
+    "voices": 6,
+    "score": 49,
+    "pair": [
+     "hawk",
+     "tuah"
+    ],
+    "is_case": true,
+    "urls": [
+     "https://www.news18.com/world/hawk-tuah-girl-breaks-the-internet-who-is-she-and-what-does-the-viral-term-mean-8941305.html",
+     "https://wegotthiscovered.com/social-media/what-is-the-hawk-tuah-meme/",
+     "https://brobible.com/culture/article/hailey-welch-hawk-tuah-girl-taken-over-the-internet/"
+    ],
+    "useful": true
+   },
+   "days_before_deal": 2.3,
+   "alarms": 47
+  },
+  {
+   "name": "punch",
+   "title": "Punch the monkey",
+   "use": "test",
+   "start": "2026-02-05T00:00:00+00:00",
+   "end": "2026-03-06T00:00:00+00:00",
+   "days": 29.0,
+   "articles": 34039,
+   "deal": "2026-02-17",
+   "deal_note": "IKEA Japan's visit and donation, not a paid deal",
+   "first_article": "2026-02-16T07:00:00+00:00",
+   "first_alarm": {
+    "at": "2026-02-18T00:00:00+00:00",
+    "story": 243,
+    "title": "The internet is rooting for this abandoned baby monkey and his stuffed animal",
+    "voices": 5,
+    "score": 45,
+    "pair": [
+     "animal",
+     "monkey"
+    ],
+    "is_case": true,
+    "urls": [
+     "https://tribune.com.pk/story/2593065/abandoned-baby-monkey-punch-goes-viral-after-bonds-with-cuddly-toy-at-japanese-zoo",
+     "https://nypost.com/2026/02/17/world-news/heres-the-sad-reason-why-punch-the-viral-baby-monkey-carries-stuffed-animal/",
+     "https://mashable.com/article/punch-macaque-monkey-stuffed-toy-ichikawa-city-zoo-internet-reactions"
+    ],
+    "useful": true
+   },
+   "days_before_deal": -1.0,
+   "alarms": 38
+  },
+  {
+   "name": "finance",
+   "title": "Man in Finance",
+   "use": "test",
+   "start": "2024-04-30T00:00:00+00:00",
+   "end": "2024-06-01T00:00:00+00:00",
+   "days": 32.0,
+   "articles": 47401,
+   "deal": "2024-05-24",
+   "deal_note": "Universal Music deal, reported by this date",
+   "first_article": "2024-05-09T12:45:00+00:00",
+   "first_alarm": null,
+   "days_before_deal": null,
+   "alarms": 72
+  }
+ ]
+}

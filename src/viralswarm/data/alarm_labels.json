@@ -1,0 +1,2197 @@
+{
+ "question": "Is this a newly famous person, pet or meme? (Suitability, such as whether they are a minor, is step 3's job.)",
+ "labelled_by": "Claude, from the headline only; not checked by a second person",
+ "alarms": [
+  {
+   "case": "demure",
+   "at": "2024-08-02T00:00:00+00:00",
+   "title": "Turkey's Olympic shooter is the hottest meme on X right now for his effortless swag | Trending",
+   "url": "https://www.dnaindia.com/viral/report-paris-olympics-2024-turkish-olympic-shooter-goes-viral-for-3099688",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-02T00:00:00+00:00",
+   "title": "Turkish Shooter Had Most Honest One-Liner After Going Viral for Winning Silver Medal",
+   "url": "https://www.si.com/olympics/turkiye-olympic-shooting-silver-medalist-viral-sensation-casual-approach",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-02T00:00:00+00:00",
+   "title": "Italian Olympic Gymnast Giorgia Villa Goes Viral for Cheese Sponsorship",
+   "url": "https://www.mix1049.com.au/trending/entertainment/italian-olympic-gymnast-sponsored-by-cheese-and-the-internet-is-eating-it-up/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-02T07:00:00+00:00",
+   "title": "Trump is plain 'weird': how Kamala Harris' meme-fied campaign is leveraging social media and Gen Z culture",
+   "url": "https://www.foxnews.com/media/harris-campaign-capitalizes-viral-memes-do-gen-z-social-media-references-resonate-older-voters",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-02T10:00:00+00:00",
+   "title": "Imane Khelif: Social media users outraged after Imane Khelif beats Angela Carini in 46 seconds in women's boxing match in Paris Olympics 2024 | World News",
+   "url": "https://www.independent.co.uk/news/ap-paris-team-usa-america-west-point-b2589215.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-02T18:00:00+00:00",
+   "title": "TikTok Is Obsessed with \"Fridgescaping\"",
+   "url": "https://www.river1037.com/2024/08/02/tiktok-is-obsessed-with-fridgescaping/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-03T07:00:00+00:00",
+   "title": "Bigg Boss OTT 3 winner Sana Makbul lifts trophy, photos viral",
+   "url": "https://www.livemint.com/news/trends/bigg-boss-ott-3-grand-finale-kritika-malik-to-exit-first-in-final-round-claims-social-media-post-fans-react-11722581933392.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-03T22:00:00+00:00",
+   "title": "PM Modi's Old Pic With Elon Musk's Children Goes Viral, Billionaire Reacts",
+   "url": "https://www.thedailycitizen.com/us-sues-tiktok-over-privacy-of-children-under-13-years-old/article_ba87c586-02d1-531b-87e3-32939ceb9967.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-04T09:00:00+00:00",
+   "title": "Meet Wisin — Mexico's latest viral meme and the 'puppy luchador'",
+   "url": "https://www.winnipegfreepress.com/world/2024/08/03/meet-wisin-mexicos-latest-viral-meme-and-the-puppy-luchador",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-04T19:00:00+00:00",
+   "title": "French Olympic Pole Vaulter: Expert Breaks Down Viral Miss",
+   "url": "https://www.nbcnewyork.com/paris-2024-summer-olympics/french-pole-vaulter-anthony-ammirati/5665747/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-05T15:00:00+00:00",
+   "title": "Stock Market Crash Wipes Out Crores, Triggers Hilarious Meme Fest on Social Media",
+   "url": "https://www.hindustantimes.com/trending/as-stock-market-crashes-investors-embrace-memes-anand-mahindra-chimes-in-with-pranayama-tip-101722845785969.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-06T01:00:00+00:00",
+   "title": "Viral TikTok Trend 'Just Give Me My Money' Explained",
+   "url": "https://timesofindia.indiatimes.com/world/us/tiktok-trend-just-give-me-my-money-becomes-latest-social-media-sensation/articleshow/112274496.cms",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-06T09:00:00+00:00",
+   "title": "'Sick': Bangladesh protestors steal undergarments, blouses from Sheikh Hasina's residence. Viral pics",
+   "url": "https://www.firstpost.com/world/internet-back-6-more-deaths-things-that-happened-before-sheikh-hasina-resigned-and-army-took-over-13801117.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-06T19:00:00+00:00",
+   "title": "Who is Tim Walz? Kamala Harris' VP pick who made 'weird' Trump go viral",
+   "url": "https://dailyvoice.com/new-york/armonk/ex-wtnh-reporter-rachel-scott-goes-viral-after-trump-panel/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-07T03:00:00+00:00",
+   "title": "Ricezempic: Is the viral weight loss trend myth or reality? | The Standard",
+   "url": "https://www.sciencealert.com/ricezempic-is-the-latest-tiktok-hack-for-weight-loss-but-does-it-work",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-07T16:00:00+00:00",
+   "title": "John Abraham meets Olympic medalist Manu Bhaker; netizens don't like him touching her medal",
+   "url": "https://www.hindustantimes.com/entertainment/bollywood/john-abraham-meets-olympic-medalist-manu-bhaker-netizens-dont-like-him-touching-her-medal-101723026946989.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-07T18:00:00+00:00",
+   "title": "How to make the viral Paris Olympics 2024 chocolate muffins",
+   "url": "https://www.hindustantimes.com/world-news/us-news/how-to-make-viral-paris-olympics-chocolate-muffins-tiktoker-hunts-down-recipe-101722961777690.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-07T18:00:00+00:00",
+   "title": "TikTok parrot breaks world record, names 12 Items in 3 minutes",
+   "url": "https://www.guardian-series.co.uk/news/national/24503088.clever-parrot-going-viral-tiktok-achieves-guinness-world-record/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-08T06:00:00+00:00",
+   "title": "Jack Karlson, man behind legendary 'democracy manifest' meme, dead at 82",
+   "url": "https://www.singletonargus.com.au/story/8723043/jack-karlson-dies-at-82-remembered-for-viral-chinese-meal-arrest/?cs=9676",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-08T08:00:00+00:00",
+   "title": "Amid Sobhita Dhulipala-Naga Chaitanya Engagement Rumours, An Old Clip Of Nagarjuna Goes Viral",
+   "url": "https://www.filmibeat.com/telugu/2024/naga-chaitanya-sobhita-dhulipala-engagement-today-netizens-actor-fans-react-saying-such-a-downgrade-410999.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-08T12:00:00+00:00",
+   "title": "Ranbir Kapoor's DELETED Cockpit Scene From Sandeep Vanga Reddy's 'Animal' Goes VIRAL",
+   "url": "https://www.allkpop.com/article/2024/08/k-netizens-react-to-overseas-fans-blaming-adors-min-hee-jin-for-sugas-dui",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-09T13:00:00+00:00",
+   "title": "How the Harris-Walz Camo Hats Became a Viral Hit",
+   "url": "https://www.yahoo.com/news/harris-walz-ticket-good-vibes-143000243.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-09T15:00:00+00:00",
+   "title": "Ali Fazal Finally REVEALS The Truth Behind Viral Shoot With Baz Luhrmann, Hugh Jackman And Blake Lively: Anything For Baz...",
+   "url": "https://www.hindustantimes.com/entertainment/bollywood/ali-fazal-reveals-the-truth-behind-viral-photoshoot-with-baz-luhrmann-blake-lively-hugh-jackman-anything-for-baz-101723182165658.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-09T19:00:00+00:00",
+   "title": "Michigan Judge Goes Viral Again After Defendant's Meltdown",
+   "url": "https://www.yahoo.com/news/michigan-judge-goes-viral-again-192204404.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-10T03:00:00+00:00",
+   "title": "Australia's 'Raygun' goes viral for Olympic breaking performance – NBC Chicago",
+   "url": "https://time.com/7009653/rachael-gunn-australian-breaking-olympian-memes/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-11T03:00:00+00:00",
+   "title": "Tyrese Haliburton memes himself after Team USA wins gold",
+   "url": "https://www.egyptindependent.com/algerian-boxer-imane-khelif-wins-olympic-gold-after-social-media-firestorm/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-11T03:00:00+00:00",
+   "title": "Olympic breaking: Criticism of viral breakdancer Rachael Gunn - Raygun - condemned by Australia team",
+   "url": "https://www.abc.net.au/news/2024-08-10/paris-olympics-quick-hits-14-raygun-goes-viral-for-performance/104192156",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-12T15:00:00+00:00",
+   "title": "Natasa Stankovic likes 'Cheating and Abuse' posts on social media, sparks speculations about her split with Hardik Pandya",
+   "url": "https://economictimes.indiatimes.com/magazines/panache/natasa-stankovics-likes-on-posts-on-cheating-make-internet-speculate-on-her-relationship-with-ex-husband-hardik-pandya/articleshow/112464406.cms",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-12T16:00:00+00:00",
+   "title": "JD Vance Drag Photo Sends Internet Into Meltdown",
+   "url": "https://www.newsweek.com/pete-buttigiegs-response-jd-vance-criticism-tim-walz-goes-viral-1937576",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-12T17:00:00+00:00",
+   "title": "Best books 2012 - 2024: Catch up on YouTube's most viral books",
+   "url": "https://edmontonjournal.com:443/shopping-essentials/youtube-unveils-most-viral-books",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-13T10:00:00+00:00",
+   "title": "Shah Rukh Khan, Aryan And Abram Come Together To Give Voice To Mufasa: The Lion King Hindi Version    Netizens React",
+   "url": "https://www.india.com/entertainment/shah-rukh-khan-reveals-he-wont-do-films-that-demean-women-internet-believes-actor-is-referring-to-sandeep-reddy-vangas-animal-watch-7159653/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-13T17:00:00+00:00",
+   "title": "'My Skin Has Stopped Flaking': Brazilian Influencer Who Uses Her Own Poop As A Face Mask",
+   "url": "https://www.ndtv.com/offbeat/seek-therapy-brazilian-influencer-uses-poop-face-mask-to-prevent-aging-internet-reacts-6323172",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-13T20:00:00+00:00",
+   "title": "How TikTok became 'very demure, very mindful'",
+   "url": "https://www.dailydot.com/memes/demure-tiktok-meme-very-mindful/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-14T12:00:00+00:00",
+   "title": "Did Kylie Jenner Just Go Instagram Official With Timothée Chalamet?!? See Why Fans Think So!",
+   "url": "https://timesofindia.indiatimes.com/entertainment/english/hollywood/news/kylie-jenner-and-timothee-chalamet-make-their-instagram-debut-fans-spot-actor-in-new-pic/articleshow/112498441.cms",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-15T00:00:00+00:00",
+   "title": "Did Starbucks Ex-CEO Laxman Narasimhan's 6 PM Rule Cost Him His Job? Internet Speculates",
+   "url": "https://www.hindustantimes.com/trending/laxman-narasimhan-said-he-doesnt-work-past-6-pm-ex-starbucks-ceos-1-month-old-interview-goes-viral-amid-removal-101723597489118.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-15T08:00:00+00:00",
+   "title": "WATCH: Akshay Kumar's 'Killer' Cameo In Stree 2 LEAKED Online; Netizens Say 'Legend Of Comedy Has Arrived'",
+   "url": "https://www.filmibeat.com/bollywood/news/2024/stree-2-twitter-review-netizens-hails-shraddha-rajkummar-s-film-call-it-a-blockbuster-412285.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-15T13:00:00+00:00",
+   "title": "Thangalaan Twitter Review: Netizens Call Chiyaan Vikram's Performance His 'Career's Best, Visual Treat'",
+   "url": "https://www.filmibeat.com/bollywood/news/2024/stree-2-twitter-review-netizens-hails-shraddha-rajkummar-s-film-call-it-a-blockbuster-412285.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-15T19:00:00+00:00",
+   "title": "The 'Ugly Carousel Horse' Meme, Explained",
+   "url": "https://www.themarysue.com/we-live-in-time-horse-meme-explained/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-19T10:00:00+00:00",
+   "title": "Young people flaunt their used stuff as 'underconsumption' goes viral",
+   "url": "https://asianews.network/a-year-without-shopping-young-singaporeans-embrace-tiktoks-underconsumption-core-trend/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-19T18:00:00+00:00",
+   "title": "Raksha Bandhan Wishes, Messages & Memes: 25 funny memes and messages that will make your siblings laugh out loud |",
+   "url": "https://www.jagranjosh.com/general-knowledge/rakshabandhan-wishes-messages-and-quotes-1723993574-1",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-19T20:00:00+00:00",
+   "title": "'Demure' Content Creator Can Finance Transition Thanks to Viral Trend – Hollywood Life",
+   "url": "https://www.thewrap.com/very-classy-very-demure-tiktok-transition/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-20T05:00:00+00:00",
+   "title": "Chappell Roan Blasts Invasive Fans in TikTok Rant",
+   "url": "https://www.aceshowbiz.com/news/view/00231524.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-20T12:00:00+00:00",
+   "title": "What does 'very demure' mean? All to know about TikTok trend",
+   "url": "https://www.telegraph.co.uk/fashion/style/very-demure-very-mindful-what-does-the-tiktok-trend-mean/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-20T16:00:00+00:00",
+   "title": "Doug Emhoff's Reaction to Kamala Harris at DNC Goes Viral",
+   "url": "https://www.yahoo.com/news/trump-brutally-roasted-social-media-154336929.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-20T18:00:00+00:00",
+   "title": "Alicia Silverstone alarms fans by appearing to eat poisonous fruit in TikTok video",
+   "url": "https://perezhilton.com/alicia-silverstone-eats-poisonous-jerusalem-berry-fans-freak-out/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-20T20:00:00+00:00",
+   "title": "TikToker Keith Lee will review food in the DMV next",
+   "url": "https://www.capitalgazette.com/2024/08/19/tiktok-food-star-keith-lee-says-hes-making-a-stop-in-maryland/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-21T16:00:00+00:00",
+   "title": "Barack Obama's Joke About Trump's 'Crowd Sizes' Takes Internet by Storm",
+   "url": "https://www.silive.com/politics/2024/08/trump-trolled-with-viral-three-word-chant-during-hillary-clintons-dnc-speech.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-22T09:00:00+00:00",
+   "title": "Jennifer Lopez's ex Alex Rodriguez responds to Ben Affleck divorce in cryptic social media post",
+   "url": "https://www.news18.com/movies/jennifer-garners-new-post-goes-viral-amid-ben-affleck-and-jennifer-lopezs-divorce-check-it-out-9022591.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-22T21:00:00+00:00",
+   "title": "The Woman Who Went Viral After Oprah's DNC Cat Lady Remark Spoke Out",
+   "url": "https://timesofindia.indiatimes.com/world/us/childless-cat-ladies-just-adopted-gus-walz-social-media-in-love-with-tim-walzs-youngest-son/articleshow/112715831.cms",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-23T01:00:00+00:00",
+   "title": "Viral Burger King worker unveils plan to open food truck",
+   "url": "https://marketrealist.com:443/why-were-credit-cards-not-used-for-fast-food-in-the-1990-s/",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-23T07:00:00+00:00",
+   "title": "Ayesha Takia DELETES Instagram After MASSIVE Trolling For 'Plastic Surgery', 'Unrecognisable' Photo",
+   "url": "https://www.freepressjournal.in/entertainment/kya-zaroorat-thi-netizens-aghast-as-ayesha-takia-looks-unreconisable-after-plastic-surgery-in-latest-photos",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-23T08:00:00+00:00",
+   "title": "Kalki 2898 AD on OTT: Netizens agree with Arshad Warsi for calling Prabhas a 'joker' in the film",
+   "url": "https://www.hindustantimes.com/entertainment/telugu-cinema/after-kalki-2898-ads-ott-release-internet-agrees-with-arshad-warsi-prabhas-is-spectacularly-unfunny-101724326303828.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-25T10:00:00+00:00",
+   "title": "'Yeh kaise hua': Tanmay Bhat's weight loss transformation amazes internet. See viral photos | Trending News",
+   "url": "https://www.hindustantimes.com/trending/tanmay-bhat-s-dramatic-transformation-stuns-internet-comedian-shares-how-he-achieved-quickest-fat-loss-101724498604350.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-25T17:00:00+00:00",
+   "title": "Coffee & Cigarette: Jailed Actor Darshan'S Inside Prison Photo Goes Viral",
+   "url": "https://menafn.com/1108598204/Coffee-Cigarette-Jailed-Actor-DarshanS-Inside-Prison-Photo-Goes-Viral",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-26T22:00:00+00:00",
+   "title": "Charli XCX Has Embraced \"Kamala Is Brat\" Meme",
+   "url": "https://www.theguardian.com/commentisfree/article/2024/aug/26/brat-kamala-meme-machine-risky-election-democrats",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-27T10:00:00+00:00",
+   "title": "Flipkart Surprises Bengaluru Man With Gift After His 13-Minute Laptop Delivery Post Went Viral",
+   "url": "https://www.moneycontrol.com/news/trends/flipkart-gifted-this-to-bengaluru-man-after-his-post-on-getting-a-new-laptop-in-13-minutes-went-viral-12807038.html",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-27T16:00:00+00:00",
+   "title": "Noel and Liam Gallagher Tease Oasis Reunion With Cryptic Social Media Posts",
+   "url": "https://www.dailydot.com/memes/oasis-memes-reunion/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-27T20:00:00+00:00",
+   "title": "TikTok Star Frustrated Over 'Very Demure, Very Mindful' Trademark",
+   "url": "https://www.dailymail.co.uk/femail/article-13781269/tiktok-star-jools-lebron-demure-mindful-sound-trademark.html",
+   "useful": true
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-29T02:00:00+00:00",
+   "title": "Scooter Braun trolls Taylor Swift on his Instagram Story; fans attack",
+   "url": "https://www.miragenews.com/indie-bands-taylor-swift-rely-on-social-media-1304586/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-29T05:00:00+00:00",
+   "title": "China's netizen population nears 1.1 billion: report",
+   "url": "https://literock959.com/china-backed-hackers-accessed-major-u-s-internet-providers-report-says/",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-30T17:00:00+00:00",
+   "title": "Gatorwine: The Gatorade and Wine Combo Is Going Viral on TikTok",
+   "url": "https://www.today.com/food/trends/gatorwine-rcna168796",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-30T18:00:00+00:00",
+   "title": "Vance won't apologize for posting viral Miss Teen USA clip to take a swipe at Harris",
+   "url": "https://biztoc.com/x/99a282c88a06fd8c",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-30T19:00:00+00:00",
+   "title": "Kolkata doctor rape-murder case: Police identify individuals in viral crime scene photo",
+   "url": "https://www.livemint.com/news/india/kolkata-doctor-rape-case-viral-audio-clip-affirms-police-never-called-it-suicide-says-official-11724985544240.html",
+   "useful": false
+  },
+  {
+   "case": "demure",
+   "at": "2024-08-30T23:00:00+00:00",
+   "title": "Harris and Walz talk Cabinet hires and a viral DNC moment: 4 CNN interview takeaways",
+   "url": "https://www.thewrap.com/jd-vance-kamala-harris-cnn-interview-south-carolina-miss-teen-usa/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-02T00:00:00+00:00",
+   "title": "WATCH: Donald Trump's viral dance at 'Moms for Liberty' event",
+   "url": "https://nypost.com/2024/08/31/us-news/man-kicked-off-delta-flight-for-wearing-obscene-donald-trump-tee-with-viral-meme-reference/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-02T08:00:00+00:00",
+   "title": "Chase Bank 'Glitch' Goes Viral: What We Know, Don't Know",
+   "url": "https://biztoc.com/x/548175269a22e40f",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-02T21:00:00+00:00",
+   "title": "Turkish Olympic shooter aims to trademark viral stance",
+   "url": "https://www.thegamenashville.com/2024/09/01/chelseas-nicolas-jackson-strikes-turkish-shooters-viral-pose-after-goal/",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-04T15:00:00+00:00",
+   "title": "She made 'very demure' go viral and wants to trademark it",
+   "url": "https://www.goskagit.com/news/nation/she-made-very-demure-go-viral-now-she-wants-to-trademark-its-use/article_c7257e42-f938-54de-adfc-c0570814de02.html",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-04T16:00:00+00:00",
+   "title": "Raygun addresses trolls after viral Paris Olympics performance",
+   "url": "https://www.airdriecityview.com/beyond-local/alberta-broadcaster-talks-olympics-coverage-viral-sensation-raygun-9467923",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-04T19:00:00+00:00",
+   "title": "Immune cells prevent lung healing after viral",
+   "url": "https://www.eurekalert.org/news-releases/1056360",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-04T20:00:00+00:00",
+   "title": "Natasha Rothwell to produce and star in TV adaptation of viral 'Who TF Did I Marry' TikTok series | Entertainment",
+   "url": "https://variety.com/2024/tv/news/who-tf-did-i-marry-tiktok-tv-show-natasha-rothwell-1236130024/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-05T00:00:00+00:00",
+   "title": "Travis Kelce's Reps Debunk Viral Taylor Swift 'Breakup Plan'",
+   "url": "https://arynews.tv/viral-taylor-swift-travis-kelce-relationship-a-planned-pr-stunt/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-05T08:00:00+00:00",
+   "title": "Does Tim Walz's family support Trump? Photo of people wearing 'Nebraska Walz's for Trump' shirts goes viral",
+   "url": "https://timesofindia.indiatimes.com/world/us/tim-walzs-family-endorses-trump-truth-behind-viral-photo/articleshow/113071205.cms",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-05T11:00:00+00:00",
+   "title": "The GOAT Twitter review: Netizens celebrate Vijay's sci-fi actioner, call it 'Thalapathy Thiruvizha'",
+   "url": "https://www.pinkvilla.com/entertainment/south/breaking-no-hindi-release-for-thalapathy-vijays-the-goat-at-national-chains-netizens-react-1345742",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-05T17:00:00+00:00",
+   "title": "Calcutta HC seeks CBI report on nasty social media posts on RG Kar hospital rape-murder victim",
+   "url": "https://economictimes.indiatimes.com/news/india/calcutta-hc-seeks-cbi-report-on-nasty-social-media-posts-on-rg-kar-hospital-rape-murder-victim/articleshow/113087447.cms",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-05T18:00:00+00:00",
+   "title": "Chipotle and Spirit Halloween bring costume memes to life",
+   "url": "https://dailyhive.com/vancouver/chipotle-spirit-halloween-costumes",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-07T17:00:00+00:00",
+   "title": "I Tried the Viral Dubai Chocolate Bar: Here's What It Tastes Like",
+   "url": "https://www.fox4news.com/good-day/viral-tiktok-dubai-chocolate-bar-recipe-dallas-chocolate-festival",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-08T14:00:00+00:00",
+   "title": "Andrew Garfield responds to We Live in Time's viral horse meme",
+   "url": "https://www.digitalspy.com/movies/a62091894/andrew-garfield-we-live-in-time-viral-horse/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-08T14:00:00+00:00",
+   "title": "Deepika Padukone, Ranveer Singh Welcome Baby Girl: First Photos Go Viral; But Is It Fake Or Real? Check Here",
+   "url": "https://www.firstpost.com/entertainment/deepika-padukone-called-out-by-netizens-for-not-wearing-her-mangalsutra-at-a-temple-with-ranveer-singh-imagine-making-so-much-money-and-yet-13813000.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-10T07:00:00+00:00",
+   "title": "Apple Moves Camera, Memes Move Internet: iPhone 16 Launch Sparks Laugh Riot Online",
+   "url": "https://www.moneycontrol.com/news/trends/apples-first-indian-ad-featuring-samir-soni-goes-viral-ahead-of-iphone-16-launch-watch-12817525.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-10T13:00:00+00:00",
+   "title": "Viral: Alia Bhatt and Karan Johar join Jr NTR for Devara, Jigra promotions",
+   "url": "https://menafn.com/1108652259/Jr-NTR-Sandeep-Vanga-Reddy-To-Work-Together-Devara-Star-Meets-Kabir-Singh-Director-See-VIRAL-Pic",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-10T17:00:00+00:00",
+   "title": "All about viral claims of Haitian migrants eating pets in Springfield, Ohio",
+   "url": "https://www.springfieldnewssun.com/news/springfield-police-say-no-reports-of-pets-stolen-after-viral-social-media-post/3WSIZQNHQVE4NP4TS5BVHBB2PY/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-10T20:00:00+00:00",
+   "title": "Vance says false claim he spread against Haitian migrants may not be true but urges followers to keep posting 'cat memes'",
+   "url": "https://nypost.com/2024/09/09/us-news/all-about-viral-claims-of-haitian-migrants-eating-pets-in-springfield-ohio/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-10T22:00:00+00:00",
+   "title": "Top 10 Trump cats and ducks memes",
+   "url": "https://gizmodo.com/trump-supporters-flood-social-media-with-viral-hoax-about-migrants-eating-cats-and-ducks-2000496412",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-11T00:00:00+00:00",
+   "title": "The Internet Reacts To PS5 Pro's $700 Price Tag",
+   "url": "https://www.gamespot.com/articles/the-internet-reacts-to-ps5-pros-700-price-tag/1100-6526397/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-11T08:00:00+00:00",
+   "title": "Gardena fruit vendor goes viral for prayer – NBC Chicago",
+   "url": "https://www.nbclosangeles.com/news/local/gardena-fruit-vendor-viral-prayer/3508040/",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-11T10:00:00+00:00",
+   "title": "Ananya Panday Seen Wearing 'W' Pendant Amid Walker Blanco Dating Rumours, Pic Goes Viral",
+   "url": "https://timesofindia.indiatimes.com/entertainment/telugu/movies/news/upasana-konidela-gives-a-shout-out-to-ananya-pandays-call-me-bae-jokes-about-becoming-a-social-media-journalist/articleshow/113220780.cms",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-11T23:00:00+00:00",
+   "title": "Shannon Sharpe says Instagram Live was hacked after NSFW is posted",
+   "url": "https://pagesix.com/2024/09/11/celebrity-news/shannon-sharpe-appears-to-have-sex-on-instagram-claims-hack/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-12T08:00:00+00:00",
+   "title": "Taylor Swift Endorses Kamala Harris In Instagram Post After Debate",
+   "url": "https://www.news18.com/viral/internet-fixes-donald-trumps-transgender-operations-on-illegal-aliens-jibe-for-kamala-harris-with-memes-9046789.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-12T10:00:00+00:00",
+   "title": "Taylor Swift's Reaction to Katy Perry's VMAs Performance Takes the Internet by Storm",
+   "url": "https://kisswheeling.iheart.com/featured/elvis-duran/content/2024-09-11-1031-elvis-durans-daily-highli-katy-perry-talks-143-and-viral-orlando-bloom/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-12T13:00:00+00:00",
+   "title": "Dave Grohl's Baby Isn't The Child In Viral Social Media Post Claiming He's The Dad",
+   "url": "https://www.lbc.co.uk/news/dave-grohls-teen-daughters-delete-instagram-after-foo-fighters-frontman-admits-f/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-12T13:00:00+00:00",
+   "title": "Joe Biden briefly dons Trump 2024 hat, ignites social media ruckus",
+   "url": "https://www.dailydot.com/memes/joe-biden-doing-9-11/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-12T19:00:00+00:00",
+   "title": "Viral Posts Make Baseless Claim About Harris' Earrings at the Debate",
+   "url": "https://www.cbsnews.com/news/kamala-harris-earpiece-debate-false-claims-laura-loomer/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-13T10:00:00+00:00",
+   "title": "Memes Galore Over Diljit Dosanjh's Bengaluru Concert: 'He Mistook Kannada For Kanedda'",
+   "url": "https://www.hindustantimes.com/entertainment/music/influencer-slams-diljit-dosanjh-for-charging-20-25k-for-just-1-ticket-of-dil-luminati-india-tour-in-this-economy-101726199932929.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-13T14:00:00+00:00",
+   "title": "Moo-Deng: Thailand zoo asks visitors to not harass viral baby hippo",
+   "url": "https://www.yahoo.com/news/baby-hippo-goes-viral-on-tiktok-doubles-thai-zoos-visitor-count-205918220.html",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-14T18:00:00+00:00",
+   "title": "Meta to Start Using Public Posts on Facebook, Instagram in UK to Train AI",
+   "url": "https://www.techradar.com/computing/social-media/your-facebook-and-instagram-posts-will-be-used-to-train-metas-ai-soon-heres-how-to-opt-out",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-15T08:00:00+00:00",
+   "title": "'Karnataka or Pakistan?' Bengaluru woman's post on Swiggy delivery partner not knowing Kannada goes viral",
+   "url": "https://www.news18.com/viral/karnataka-or-pakistan-bengaluru-woman-irks-internet-with-her-comment-on-swiggy-agent-not-speaking-kannada-9050827.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-18T16:00:00+00:00",
+   "title": "Diddy Conspiracy Theories Go Viral After Federal Indictment, Arrest",
+   "url": "https://www.dailymail.co.uk/news/article-13860755/diddy-arrest-unsealed-baby-oil-memes.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-18T19:00:00+00:00",
+   "title": "Shaquille O'Neal denies dating rumors after viral photo sparks speculation",
+   "url": "https://www.foxbangor.com/news/national/entertainment/tiktoker-tianna-robillard-sparks-dating-rumors-with-vikings-player/article_99bb62b2-8b79-5bc9-b082-b9002f852cc1.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-19T06:00:00+00:00",
+   "title": "Natural, 90s looks: Would you try these viral makeup trends 2024? | Katherine Times",
+   "url": "https://www.portstephensexaminer.com.au/story/8760087/natural-90s-looks-would-you-try-these-viral-makeup-trends-2024/?cs=5606",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-20T21:00:00+00:00",
+   "title": "AMC Theatre's $31 'Beetlejuice Beetlejuice' cocktail goes viral – NBC Chicago",
+   "url": "https://www.nbcnewyork.com/entertainment/entertainment-news/amc-theatres-beetlejuice-beetlejuice-cocktail-is-going-viral-for-its-31-price-tag/5814374/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-22T12:00:00+00:00",
+   "title": "BookMyShow CRASHES As Coldplay Mumbai Concert Tickets Go Live, Fans Slam Platform On Social Media",
+   "url": "https://www.hindustantimes.com/trending/coldplay-fans-brace-for-ticket-frenzy-as-mumbai-concert-returns-after-9-years-memes-flood-x-101726978627055.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-23T03:00:00+00:00",
+   "title": "Hayden Panettiere speaks out on viral 'uncomfortable' interview",
+   "url": "https://pagesix.com/2024/09/22/celebrity-news/hayden-panettiere-speaks-on-viral-uncomfortable-interview-i-hadnt-slept/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-24T10:00:00+00:00",
+   "title": "Peak Bengaluru: Auto Driver Uses Office Chair As Seat, Internet Has a Lot to Say",
+   "url": "https://www.moneycontrol.com/news/trends/pro-kannada-activists-visit-office-of-bengaluru-woman-from-viral-north-indians-reel-to-file-complaint-12827885.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-24T11:00:00+00:00",
+   "title": "Meet Pesto: the fat baby penguin and viral superstar",
+   "url": "https://www.independent.co.uk/news/world/australasia/pesto-penguin-melbourne-zoo-moo-deng-b2617316.html",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-24T14:00:00+00:00",
+   "title": "War 2: Hrithik Roshan, Kiara Advani's romantic chemistry grabs attention in viral pics",
+   "url": "https://news.webindia123.com/news/Articles/Entertainment/20240924/4238584.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-25T06:00:00+00:00",
+   "title": "Keir Starmer's call for release of Gaza 'sausages' goes viral",
+   "url": "https://www.nzherald.co.nz/world/keir-starmers-sausages-gaffe-goes-viral-at-labour-conference-amid-gaza-war/CEWNEEJ5RBE35LFNJKUAI5AMCY/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-25T11:00:00+00:00",
+   "title": "'Not dating': Elon Musk clarifies as internet pairs him up with Italy's Giorgia Meloni | World News",
+   "url": "https://www.dnaindia.com/viral/report-viral-olympic-korean-shooter-kim-ye-ji-praised-by-elon-musk-gets-first-acting-job-as-assassin-3109463",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-26T16:00:00+00:00",
+   "title": "Why viral TikTok trend has shoppers hiding money in baby items",
+   "url": "https://www.hillingdontimes.co.uk/news/national/uk-today/24611515.viral-tiktok-trend-shoppers-hiding-money-baby-items/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-27T07:00:00+00:00",
+   "title": "'Please don't eat my cat': Trump parody song goes viral",
+   "url": "https://www.thestandard.com.hk/breaking-news/section/6/220893/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-27T15:00:00+00:00",
+   "title": "Mumbai's 2BHK Goes Viral For Rs 1.35 Lakh Rent And Unusual Setup",
+   "url": "https://timesofindia.indiatimes.com/technology/social/indian-techie-living-in-canada-unhappy-with-rs-60-lakh-salary-internet-reacts/articleshow/113721059.cms",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-27T20:00:00+00:00",
+   "title": "Florida Student, 21, Goes Viral Documenting How She Sheltered on Campus from Hurricane Helene",
+   "url": "https://tcu360.com/2024/09/26/fall-concert-venue-change-tracking-hurricane-helene-and-moo-deng-goes-viral/",
+   "useful": true
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-27T21:00:00+00:00",
+   "title": "Viral Office Pranks",
+   "url": "https://www.wdjx.com/viral-office-pranks/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-28T00:00:00+00:00",
+   "title": "Jenna Dewan Marks Channing Tatum Divorce With Nicole Kidman Meme",
+   "url": "https://pagesix.com/2024/09/27/celebrity-news/jenna-dewan-pokes-fun-at-channing-tatum-divorce-settlement-with-iconic-nicole-kidman-meme/",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-30T14:00:00+00:00",
+   "title": "Microsoft techies working only 15-20 hours a week? Viral post fuels 'dream job' debate",
+   "url": "https://www.hindustantimes.com/trending/microsoft-techies-work-just-15-20-hours-a-week-viral-post-sparks-debate-on-dream-job-101727607156447.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-09-30T22:00:00+00:00",
+   "title": "What are scrambled pancakes? How this viral recipe is dividing people",
+   "url": "https://www.nantonnews.com:443/life/food/what-are-scrambled-pancakes",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-10-01T18:00:00+00:00",
+   "title": "Frankie Valli Defends Viral Performance Video, Loves Singing at 90",
+   "url": "https://www.dailymail.co.uk/tvshowbiz/article-13910003/frankie-valli-forcing-amid-online-speculation-health.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-10-02T05:00:00+00:00",
+   "title": "The Best Walz-Vance Vice Presidential Debate Memes",
+   "url": "https://www.dailymail.co.uk/news/article-13914401/Internet-fascinated-JD-Vances-pretty-eyes-VP-debate-against-Tim-Walz.html",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-10-03T10:00:00+00:00",
+   "title": "JD Vance's 'Look' - a Meme is Born",
+   "url": "https://www.theguardian.com/us-news/2024/oct/02/vp-debate-reaction-walz-vance",
+   "useful": false
+  },
+  {
+   "case": "moodeng",
+   "at": "2024-10-03T17:00:00+00:00",
+   "title": "Indian man gets message from Donald Trump in bizarre automated tweet. His priceless reply is viral",
+   "url": "https://www.ndtv.com/world-news/you-will-never-be-my-president-indian-users-reply-to-donald-trump-goes-viral-6706543",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-02T00:00:00+00:00",
+   "title": "Dhadak 2 twitter review: Netizens praise Triptii Dimri and Siddhant Chaturvedi's raw performances in the gritty love story",
+   "url": "https://economictimes.indiatimes.com/magazines/panache/dhadak-2-x-reviews-out-netizens-praise-triptii-dimri-siddhant-chaturvedis-raw-honest-performances/articleshow/123032612.cms",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-02T08:00:00+00:00",
+   "title": "Shah Rukh Khan wins first National Award of his career, netizens say 'deserved it long back'",
+   "url": "https://www.livemint.com/entertainment/shah-rukh-khan-wins-first-national-award-of-his-career-netizens-say-deserved-it-long-back-11754057210377.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-03T10:00:00+00:00",
+   "title": "Saiyaara actor Aneet Padda's LinkedIn profile now goes viral; Know why netizens going gaga",
+   "url": "https://www.hindustantimes.com/trending/andrew-tulloch-turned-down-mark-zuckerberg-s-1-billion-job-offer-his-linkedin-profile-is-viral-101754188486701.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-04T19:00:00+00:00",
+   "title": "Cincinnati Beating Victim Breaks Silence, Reveals 'Very Bad Brain Trauma' After Viral Attack",
+   "url": "https://www.yahoo.com/news/articles/cincinnati-beatdown-victim-reveals-very-170654805.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-05T07:00:00+00:00",
+   "title": "Trump praises Sydney Sweeney, attacks Warren in social media posts",
+   "url": "https://www.thenews.com.pk/latest/1333073-sydney-sweeney-breaks-cover-amid-social-media-backlash",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-05T16:00:00+00:00",
+   "title": "Shopping centre issue statement after footage of girl on escalators goes viral",
+   "url": "https://www.manchestereveningnews.co.uk/whats-on/whats-on-news/truth-behind-viral-footage-pink-32195664",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-06T05:00:00+00:00",
+   "title": "Russian influencer Mariana Barutkina breaks spine attempting viral Nicki Minaj stiletto challenge",
+   "url": "https://www.perthnow.com.au/news/the-nightly/mariana-barutkina-influencer-breaks-spine-after-stiletto-challenge-inspired-by-nicki-minaj-goes-wrong-c-19584633",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-06T16:00:00+00:00",
+   "title": "Who is the Ibiza final boss who has gone viral for his haircut?",
+   "url": "https://thetab.com/2025/08/05/youve-seen-his-face-and-that-haircut-everywhere-but-who-is-the-ibiza-final-boss",
+   "useful": true
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-08T19:00:00+00:00",
+   "title": "Don Jr. posts WNBA sex toy meme — and gets slammed",
+   "url": "https://www.hindustantimes.com/trending/us/who-keeps-throwing-sex-toys-at-wnba-games-internet-asks-reports-claim-link-to-cryptocurrency-group-101754624848135.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-12T16:00:00+00:00",
+   "title": "Kangana Ranaut calls Jaya Bachchan 'fighting cock', after the viral selfie incident",
+   "url": "https://www.ibtimes.co.in/angry-jaya-bachchan-pushes-man-trying-take-selfie-netizens-call-her-arrogant-rude-886129",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-13T09:00:00+00:00",
+   "title": "Op Sindoor's Sofiya Qureshi, Vyomika Singh to appear on KBC! Internet says, 'patriotism is being reduced to a spectacle'",
+   "url": "https://www.freepressjournal.in/entertainment/kbc-17-officers-sofiya-qureshi-vyomika-singh-appearance-on-amitabh-bachchan-show-after-operation-sindoor-sparks-controversy-netizens-say-using-our-forces-for-politics",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-13T17:00:00+00:00",
+   "title": "Who are the right-wing politicians and influencers joining JD Vance on his Cotswolds holiday?",
+   "url": "https://www.dailymail.co.uk/news/article-14996101/jd-vance-cotswolds-visit-social-media-questions-police.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-13T19:00:00+00:00",
+   "title": "Taylor Swift Interview Goes Viral After New Album Announcement",
+   "url": "https://www.cracked.com/article_47834_the-travis-kelce-taylor-swift-podcast-brought-a-viral-snl-sketch-to-life.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-13T20:00:00+00:00",
+   "title": "Viral elementary math question has stumped a teacher",
+   "url": "https://biztoc.com/x/5f8d9d4f5432eaa9",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-14T09:00:00+00:00",
+   "title": "War 2 X Review: Hrithik Roshan and Jr NTR's action scenes get... netizens SLAM...",
+   "url": "https://timesofindia.indiatimes.com/entertainment/tamil/movies/news/coolie-twitter-review-check-out-what-netizens-are-saying-about-rajinikanth-lokesh-kanagarajs-action-flick/articleshow/123293328.cms",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-14T13:00:00+00:00",
+   "title": "Coolie Public Review: Netizens Are Impressed With Rajinikanth's Performance",
+   "url": "https://www.moneycontrol.com/entertainment/did-you-know-aamir-khan-and-rajinikanth-worked-together-before-coolie-in-1995-watch-viral-scene-article-13451830.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-14T16:00:00+00:00",
+   "title": "Viral videos on mass kidnappings in Virginia are false – NBC New York",
+   "url": "https://richmond.com/news/local/crime-courts/article_b1c3f27a-49d9-4c4d-b230-bdc0a03f3f61.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-14T18:00:00+00:00",
+   "title": "Austin Butler reveals what to credit for viral Bad Bunny concert dance moves",
+   "url": "https://witl.com/pine-knob-concert-flirting-tiktok/",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-16T07:00:00+00:00",
+   "title": "'Disgusting': Social media erupts after Trump rolls out red carpet for Putin",
+   "url": "https://timesofindia.indiatimes.com/world/us/power-move-trump-pulls-putin-pats-back-during-handshake-social-media-decodes-how-tall-putin-is/articleshow/123326511.cms",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-16T13:00:00+00:00",
+   "title": "Meet the Woman Behind Gavin Newsom's Viral Trump Trolling",
+   "url": "https://biztoc.com/x/f0d1681b6126f1d1",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-16T17:00:00+00:00",
+   "title": "$1,390 IRS stimulus checks are not in the works, despite viral rumors",
+   "url": "https://www.ibtimes.co.uk/1390-stimulus-check-hoax-irs-congress-make-no-announcement-despite-social-media-rumours-1741251",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-19T10:00:00+00:00",
+   "title": "Rains flood Mumbai, memes flood the internet. Check out the most loved one",
+   "url": "https://www.moneycontrol.com/news/trends/you-buy-rs-15-20-crore-flats-mumbai-rains-dont-care-netizens-slam-citys-monsoon-paralysis-13465548.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-20T00:00:00+00:00",
+   "title": "Alaska man gifted motorcycle by Russia after viral interview",
+   "url": "https://timesofindia.indiatimes.com/world/us/they-told-me-i-am-viral-in-russia-who-is-mark-warren-an-alaska-man-who-gets-a-personal-gift-from-putin/articleshow/123395358.cms",
+   "useful": true
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-20T00:00:00+00:00",
+   "title": "Stephanie Carlquist: Smiling mugshot goes viral after salt, glitter put in ex's car",
+   "url": "https://www.hindustantimes.com/trending/who-is-stephanie-carlquist-kentucky-woman-goes-viral-for-glam-mugshot-after-damaging-exs-car-pouring-salt-into-engine-101755589791190.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-20T22:00:00+00:00",
+   "title": "Chris Martin Defends Coldplay's 'Kiss Cam' Following Viral CEO 'Debacle'",
+   "url": "https://www.hindustantimes.com/entertainment/music/chris-martin-to-keep-the-coldplay-kiss-cam-at-concerts-despite-viral-andy-byron-cheating-scandal-kristin-cabot-101755657869899.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-21T01:00:00+00:00",
+   "title": "Viral Judge Frank Caprio Dies at 88",
+   "url": "https://www.tmz.com/2025/08/20/social-media-star-judge-frank-caprio-dead/",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-21T11:00:00+00:00",
+   "title": "Screenshot of students' chat after chilling Ahmedabad school murder goes viral",
+   "url": "https://timesofindia.indiatimes.com/city/ahmedabad/blood-on-campus-kon-hain-kya-karlega-tu-screenshots-of-murder-accuseds-chats-go-viral/articleshow/123416979.cms",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-21T19:00:00+00:00",
+   "title": "Cracker Barrel dropped its new logo, and the internet has strong opinions",
+   "url": "https://tribune.com.pk/story/2562402/cracker-barrel-logo-redesign-sparks-backlash-boycott-calls-and-mixed-social-media-reactions",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-22T16:00:00+00:00",
+   "title": "Orphaned Nigerian TikToker 'Geh Geh' Earns $30,000 in Viral",
+   "url": "https://www.hindustantimes.com/htcity/cinema/what-is-tank-top-effect-content-creator-zara-dar-outfit-experiment-sparks-debate-on-how-social-media-algorithms-work-101755790168438.html",
+   "useful": true
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-26T00:00:00+00:00",
+   "title": "From empty party to an all-night stadium bash, a Mexican teen's 15th birthday goes viral",
+   "url": "https://www.winnipegfreepress.com/arts-and-life/life/2025/08/25/from-empty-party-to-an-all-night-stadium-bash-a-mexican-teens-15th-birthday-goes-viral",
+   "useful": true
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-27T22:00:00+00:00",
+   "title": "'Oh my god!': CBS reporter goes viral for her reaction to Taylor Swift and Travis Kelce's engagement | Watch",
+   "url": "https://abc7.com/post/taylor-swift-travis-kelce-engagement-reactions-celebrities-nfl-stars-react-instagram-proposal/17654693/",
+   "useful": true
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-28T13:00:00+00:00",
+   "title": "South African influencer apologises over viral Russian job videos",
+   "url": "https://www.yahoo.com/news/articles/south-african-influencer-apologises-over-153711744.html",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-28T18:00:00+00:00",
+   "title": "Moment TikToker flees 'cannibal tribe' after his gift is rejected",
+   "url": "http://www.hngn.com/articles/267764/20250826/uncensored-footage-nasser-hospital-bombing-sparks-outrage-social-media.htm",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-29T08:00:00+00:00",
+   "title": "Param Sundari Twitter Review: Better than Chennai Express? Netizens Deliver Final Verdict",
+   "url": "https://www.freepressjournal.in/entertainment/hridayapoorvam-x-twitter-review-mohanlal-malavika-mohanan-starrer-impresses-everyone-netizens-call-it-a-feel-good-film",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-29T23:00:00+00:00",
+   "title": "Cardi B's witty testimony goes viral during civil trial court hearing",
+   "url": "https://www.nbcchicago.com/entertainment/entertainment-news/cardi-b-courtroom-testimony-explained/3816904/",
+   "useful": false
+  },
+  {
+   "case": "ibiza",
+   "at": "2025-08-30T11:00:00+00:00",
+   "title": "'Donald Trump is dead' rumours explained as Vance comment and bruise go viral",
+   "url": "https://www.buzzfeed.com/mjs538/gavin-newsom-jd-nickname",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-09T06:00:00+00:00",
+   "title": "Kangana Ranaut's Old Post On Will Smith Slapping Chris Rock Goes Viral",
+   "url": "https://timesofindia.indiatimes.com/tv/news/hindi/netizens-slam-nakuul-mehta-for-his-tweet-who-will-play-lead-in-kulwinders-biopic-after-newly-elected-mp-kangana-ranaut-got-slapped-by-the-cisf-constable/articleshow/110814579.cms",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-10T05:00:00+00:00",
+   "title": "As India Beat Pakistan In T20 World Cup, Delhi Police's Witty Post Is Viral",
+   "url": "https://www.hindustantimes.com/trending/india-vs-pakistan-t20-world-cup-memes-live-updates-fans-from-both-sides-of-border-heat-up-x-101717938902960.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-10T09:00:00+00:00",
+   "title": "Shah Rukh Khan, Akshay Kumar attend PM Narendra Modi's oath-taking ceremony, share heartwarming hug, photo goes viral",
+   "url": "https://www.dnaindia.com/bollywood/report-shah-rukh-khan-akshay-kumar-attend-pm-narendra-modi-oath-taking-ceremony-share-heartwarming-hug-3092859",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-11T08:00:00+00:00",
+   "title": "Elon Musk takes jab at Apple over OpenAI integration with Indian meme. Viral post",
+   "url": "https://greekreporter.com/2024/06/10/fidias-panayiotou-youtube-european-election-politician-cyprus/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-11T10:00:00+00:00",
+   "title": "Man arrested after boy, 11, dies in 'TikTok challenge gone wrong'",
+   "url": "https://www.lancasterguardian.co.uk/news/national/two-arrested-after-11-year-old-boy-from-lancaster-died-trying-tiktok-craze-4659397",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-11T12:00:00+00:00",
+   "title": "Bangkok Post - 'Base Dawgz' Kicks Off Crypto Presale and Raises $300k – Is This the Next Meme Coin to Explode?",
+   "url": "https://www.newsbtc.com/press-releases/new-crypto-presale-doggyai-raises-101000-in-hours-will-this-ai-meme-coin-explode/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-12T20:00:00+00:00",
+   "title": "The internet is heated over this mother-of-the-bride dress – NBC New York",
+   "url": "https://www.aol.com/inappropriate-stunning-internet-heated-over-225847889.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-13T06:00:00+00:00",
+   "title": "T20 World Cup: Impending 'epic' India vs USA match spins hilarious memes",
+   "url": "https://www.hindustantimes.com/htcity/t20-world-cup-impending-epic-india-vs-usa-match-spins-hilarious-memes-101718195907188.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-14T04:00:00+00:00",
+   "title": "Giorgia Meloni, G7 Summit 2024: Watch: Italy PM Georgia Meloni's Namaste Greeting At G7 Goes Viral",
+   "url": "https://www.hindustantimes.com/trending/rishi-sunak-s-awkward-hug-and-kiss-moment-with-italy-pm-giorgia-meloni-is-viral-smelly-breath-energy-101718286818369.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-14T10:00:00+00:00",
+   "title": "Chandu Champion Twitter Review: Netizens Declare Kartik Aaryan Career Best Film Check Reactions",
+   "url": "https://www.moneycontrol.com/entertainment/movies/chandu-champion-first-reviews-netizens-call-kartik-aaryan-starrer-film-shaandaar-zaandaar-zabardast-article-12748409.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-14T18:00:00+00:00",
+   "title": "JUST IN: Highly Risky – SEC Warns Nigerians Against Investing in Davido-Linked Meme Coin",
+   "url": "https://dailypost.ng/2024/06/14/davido-invest-in-davidos-meme-coin-at-your-own-risk-sec-warns/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-17T14:00:00+00:00",
+   "title": "Salman Khan death threat case: YouTuber from Rajasthan remanded in police custody till June 18 : Bollywood News",
+   "url": "https://www.bollywoodhungama.com/news/bollywood/mumbai-police-arrest-25-year-old-youtuber-rajasthan-threatening-salman-khan/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-18T02:00:00+00:00",
+   "title": "White House slams viral Biden clips as 'misinformation'",
+   "url": "https://freerepublic.com/focus/f-news/4244832/posts",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-18T08:00:00+00:00",
+   "title": "Crazy Viral - Diljit Dosanjh Teaches Punjabi To Jimmy Fallon: \"Punjabi Aa Gaye Oye\". Watch",
+   "url": "https://www.ndtv.com/entertainment/crazy-viral-diljit-dosanjh-teaches-punjabi-to-jimmy-fallon-punjabi-aa-gaye-oye-watch-5913382",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-18T19:00:00+00:00",
+   "title": "Ariana Grande Voice Change Stuns The Internet",
+   "url": "https://www.pedestrian.tv/entertainment/ariana-grande-voice-change/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-19T06:00:00+00:00",
+   "title": "Justin Timberlake's Mugshot Released: Best Memes",
+   "url": "https://wegotthiscovered.com/celebrities/the-justin-timberlake-drunk-in-the-hamptons-memes-are-already-rolling-in-and-they-are-savage/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-19T09:00:00+00:00",
+   "title": "Chandrika Dixit, aka Viral vada pav girl, to be seen in 'Bigg Boss OTT 3'",
+   "url": "https://www.freepressjournal.in/entertainment/uttar-pradesh-based-influencer-shivani-kumari-all-set-to-enter-bigg-boss-ott-3-exclusive",
+   "useful": true
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-20T07:00:00+00:00",
+   "title": "A year since Taylor Swift's Eras Tour in Cincinnati: A look back at all the viral moments",
+   "url": "https://www.wlwt.com/article/taylor-swift-eras-tour-cincinnati/61174833",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-20T14:00:00+00:00",
+   "title": "Shahid Afridi speaks up after photo with pro-Israel group goes viral",
+   "url": "https://propakistani.pk/2024/06/20/shahid-afridi-responds-after-his-picture-with-zionist-group-goes-viral-on-social-media/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-22T06:00:00+00:00",
+   "title": "Sonakshi Sinha-Zaheer Iqbal wedding: First photo of the couple from their mehendi ceremony goes viral",
+   "url": "https://www.news18.com/movies/shatrughan-sinha-holds-zaheer-iqbal-close-sonakshi-sinha-is-all-smiles-ahead-of-wedding-see-viral-photo-8939751.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-22T17:00:00+00:00",
+   "title": "How TikTok's viral 'no-spend month' could come back to bite you – NBC New York",
+   "url": "https://www.nbclosangeles.com/news/business/money-report/how-tiktoks-viral-no-spend-month-could-come-back-to-bite-you/3442209/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-23T17:00:00+00:00",
+   "title": "Joe Rogan reacts to viral 'hawk tuah' girl",
+   "url": "https://www.news18.com/world/hawk-tuah-girl-breaks-the-internet-who-is-she-and-what-does-the-viral-term-mean-8941305.html",
+   "useful": true
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-24T19:00:00+00:00",
+   "title": "Viral 'BBL Drizzy' AI Drake diss track company gets sued",
+   "url": "https://wccftech.com/bytedance-said-to-partner-with-broadcom-wot-develop-5nm-ai-chip/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-24T21:00:00+00:00",
+   "title": "Veronika Slowikowska Worked Toward Making It as an Actor for Years. Then She Went Viral",
+   "url": "https://www.winnipegfreepress.com/arts-and-life/entertainment/celebrities/2024/06/24/veronika-slowikowska-worked-toward-making-it-as-an-actor-for-years-then-she-went-viral",
+   "useful": true
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-25T04:00:00+00:00",
+   "title": "Anand Mahindra's 'sleep well' post after India's win over Australia goes viral: 'New wizards of…' | Trending",
+   "url": "https://clutchpoints.com/virat-kohli-rohit-sharma-memes-hit-x-after-indias-bangladesh-win",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-27T09:00:00+00:00",
+   "title": "Kalki 2898 AD early Twitter Reviews: Netizens hail the spectacle, but Prabhas' limited screen space is a downer",
+   "url": "https://www.moneycontrol.com/entertainment/kalki-2898-ad-twitter-review-netizens-praise-visuals-mahabharata-sequence-highlight-flat-screenplay-and-limited-screen-time-for-prabhas-article-12757065.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-27T23:00:00+00:00",
+   "title": "Chewy, Petco Stocks Spike After Meme Stock Hero 'Roaring Kitty' Posts Dog Picture",
+   "url": "https://www.independent.ie/podcasts/the-big-tech-show/the-big-tech-show-gamestop-amc-and-roaring-kitty-a-beginners-guide-to-meme-stocks/a1187682254.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-28T08:00:00+00:00",
+   "title": "Trump and Biden duke it out with viral ads ahead of debate",
+   "url": "https://townhall.com/columnists/spencerbrown/2024/06/27/the-instagram-error-biden-needed-before-his-big-debate-n2640985",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-28T16:00:00+00:00",
+   "title": "Sushmita Sen Mentions Second Date Of Birth In Instagram Bio, Fans Think It Is Linked To Heart Attack",
+   "url": "https://www.pinkvilla.com/entertainment/news/sushmita-sen-mentions-2nd-date-of-birth-in-instagram-bio-leaves-fans-wondering-if-its-related-to-her-heart-attack-1321998",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-28T17:00:00+00:00",
+   "title": "Trump and Biden's 2024 Debate Sparks Hilarious Memes",
+   "url": "https://www.dailymail.co.uk/femail/article-13572999/morgan-freeman-nepo-niece-daily-vlogs-justine.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-06-28T18:00:00+00:00",
+   "title": "The Internet Reacts to Bronny James Being Drafted by the Lakers",
+   "url": "https://fansided.com/posts/lakers-do-the-predictable-draft-bronny-james-team-up-lebron-best-memes-tweets",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-02T15:00:00+00:00",
+   "title": "Charlotte the Stingray Dies 5 Months After Viral Pregnancy",
+   "url": "https://www.yahoo.com/news/internet-famous-stingray-charlotte-dies-165557294.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-03T18:00:00+00:00",
+   "title": "Julia Roberts and Travis Kelce's Interaction at Taylor Swift's Eras Tour Goes Viral |",
+   "url": "https://www.lmfm.ie/news/buzz/taylor-swift-shares-instagram-post-raving-about-dublin-gigs/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-03T22:00:00+00:00",
+   "title": "Kamala Harris 'Coconut Tree' Meme Take Over Internet",
+   "url": "https://www.dailydot.com/debug/kamala-harris-coconut-tree-memesreplacing-joe-biden/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-04T06:00:00+00:00",
+   "title": "Tom Hanks' Son Chet Defends His 'White Boy Summer' Meme",
+   "url": "https://www.yahoo.com/news/tom-hanks-son-spawned-hateful-151329491.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-04T15:00:00+00:00",
+   "title": "'Dogs at polling stations' goes viral  - see some favourites",
+   "url": "https://www.lancashiretelegraph.co.uk/news/national/uk-today/24430315.dogs-polling-stations-goes-viral---see-favourites/",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-05T09:00:00+00:00",
+   "title": "Rishi Sunak memes galore after UK election loss: 'Didn't work for 70 hours a week?' | Trending",
+   "url": "https://www.thedrum.com/news/2024/07/04/how-fleeting-memes-not-memorable-marketing-came-dominate-the-uk-general-election",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-05T16:00:00+00:00",
+   "title": "Cottage cheese is in everything, from mousse to viral flatbread",
+   "url": "https://www.pinchercreekecho.com:443/life/food/cottage-cheese-recipes",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-05T18:00:00+00:00",
+   "title": "The best memes from the UK general election 2024",
+   "url": "https://www.plymouthherald.co.uk/news/plymouth-news/key-seats-watch-who-follow-9388232",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-06T21:00:00+00:00",
+   "title": "Justin Bieber's electrifying performance at Anant Ambani, Radhika Merchant's sangeet sparks mixed social media reactions | Trending",
+   "url": "https://www.pinkvilla.com/entertainment/news/anant-ambani-radhika-merchant-sangeet-justin-bieber-impresses-crowd-as-he-performs-hit-songs-his-crazy-banter-with-orry-goes-viral-1324868",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-08T01:00:00+00:00",
+   "title": "Nick Rendina: 79-year-old influencer from Leeton goes viral | The Wimmera Mail-Times",
+   "url": "https://www.bunburymail.com.au/story/8688247/nick-rendina-79-year-old-influencer-from-leeton-goes-viral/",
+   "useful": true
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-09T12:00:00+00:00",
+   "title": "Is Cartoon Network shutting down? #RIPCartoonNetwork trends on social media after...",
+   "url": "https://www.hindustantimes.com/trending/rip-cartoon-network-trends-as-fans-wonder-if-channel-is-shutting-down-a-factcheck-101720514198910.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-09T19:00:00+00:00",
+   "title": "Lionel Messi promotes Solana memecoin on Instagram",
+   "url": "https://cointelegraph.com/news/lionel-messi-promotes-solana-memecoin-instagram",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-10T09:00:00+00:00",
+   "title": "Vicky Kaushal FINALLY Reveals Katrina Kaif's Reaction to His Viral 'Tauba Tauba' Moves in Bad Newz",
+   "url": "https://www.telegraphindia.com/feeds/entertainment/vicky-kaushal-sets-temperature-soaring-in-latest-photoshoot-top-instagram-moments/cid/2032621",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-10T15:00:00+00:00",
+   "title": "Violet Affleck Reveals She Contracted a Post-Viral Condition in 2019",
+   "url": "https://www.dailymail.co.uk/tvshowbiz/article-13618525/Ben-Affleck-Jennifer-Garners-daughter-Violet-advocates-mask-mandates-hospitals.html",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-10T17:00:00+00:00",
+   "title": "Photo of Messi with baby Lamine Yamal goes viral",
+   "url": "https://www.itv.com/news/2024-07-09/beginning-of-two-legends-messi-photoshoot-with-baby-lamine-yamal-goes-viral",
+   "useful": false
+  },
+  {
+   "case": "hawktuah",
+   "at": "2024-07-10T19:00:00+00:00",
+   "title": "Bill Gross says Tesla is the new meme stock",
+   "url": "https://seekingalpha.com/news/4123074-bill-gross-tesla-is-acting-like-a-meme-stock",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-05T00:00:00+00:00",
+   "title": "9-Year-Old Boy Suffers Severe Facial Burns After Attempting Dangerous TikTok Trend with Microwaved Toy",
+   "url": "https://www.nbcchicago.com/news/local/chicago-area-boy-seriously-burned-in-tiktok-trend-involving-needoh-squishy-toy/3885970/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-05T04:00:00+00:00",
+   "title": "Illinois boy severely burned after microwaving NeeDoh sensory toy in TikTok trend",
+   "url": "https://www.el-balad.com/6842469",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-06T03:00:00+00:00",
+   "title": "At $852 Billion Net Worth, Elon Musk Says 'Money Can't Buy Happiness'; Social Media Divided As A Netizen Says, 'Send $1 Million So I Can Understand You'",
+   "url": "https://www.hindustantimes.com/trending/us/internet-reacts-to-elon-musk-s-take-on-money-can-t-buy-happiness-proverb-send-me-1m-so-i-can-understand-you-101770265668160.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-06T08:00:00+00:00",
+   "title": "'Paid promotion': Delhi Police slam 'missing girls' panic going viral on social media",
+   "url": "https://www.ibtimes.co.uk/internet-erupts-over-wayfair-etsy-selling-furniture-bearing-same-names-epsteins-missing-girls-1776736",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-06T18:00:00+00:00",
+   "title": "Is Jeffrey Epstein Is Alive in Israel? The Internet Believes",
+   "url": "https://www.ibtimes.co.uk/jeffrey-epstein-really-alive-viral-doj-document-sparks-frenzy-heres-what-it-actually-proves-1776723",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-06T19:00:00+00:00",
+   "title": "White House responds to racist Obama video on Trump's account – 'It's a meme'",
+   "url": "https://www.mirror.co.uk/news/us-news/breaking-white-house-responds-racist-36681431",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-07T09:00:00+00:00",
+   "title": "Smriti Mandhana's mother takes a subtle dig at Palash Muchhal after daughter's WPL win; netizens reacts: 'Savage aunty...'",
+   "url": "https://www.hindustantimes.com/entertainment/music/smriti-mandhanas-mom-shares-post-roasting-palash-muchhal-after-her-wpl-win-rcb-womens-premier-league-101770436581137.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-07T13:00:00+00:00",
+   "title": "Zambian President says he will order more fugu after viral social media debate",
+   "url": "https://www.myjoyonline.com/zambian-president-says-he-will-order-more-fugu-after-viral-social-media-debate/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-08T21:00:00+00:00",
+   "title": "Olympic Figure Skater Quits Social Media After MAGA Backlash",
+   "url": "https://www.aol.com/articles/olympic-figure-skater-amber-glenn-225915744.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-09T01:00:00+00:00",
+   "title": "Trump calls Olympic skier from Oregon 'a real Loser' in Sunday social media post",
+   "url": "https://www.aol.com/articles/olympic-figure-skater-amber-glenn-225915744.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-09T12:00:00+00:00",
+   "title": "How to create your AI caricature as ChatGPT trend goes viral",
+   "url": "https://www.chroniclelive.co.uk/news/uk-news/how-create-your-ai-caricature-33384778",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-10T15:00:00+00:00",
+   "title": "Bad Bunny wipes his Instagram clean after Super Bowl LX performance",
+   "url": "https://www.rawstory.com/jake-paul/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-11T13:00:00+00:00",
+   "title": "Jung Eun-woo dead: Actor dies a day after worrying Instagram post",
+   "url": "https://www.hellomagazine.com/film/883154/child-actor-blake-garrett-dies-at-age-33-after-viral-infection/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-16T07:00:00+00:00",
+   "title": "Obama breaks silence on Trump 'racist' ape meme and calls US politics 'clown show'",
+   "url": "https://www.hindustantimes.com/lifestyle/fashion/ai-reimagines-barack-obama-wife-michelle-obama-11-bold-gen-z-coded-presidential-looks-internet-reacts-pics-insane-101771138373838.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-16T12:00:00+00:00",
+   "title": "Vijay Deverakonda, Rashmika Mandanna's reception invitation goes viral, wedding confirmed on February 26",
+   "url": "https://tribune.com.pk/story/2592850/couple-goes-viral-after-sony-sends-free-playstation-games-in-response-to-wedding-invite",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-16T15:00:00+00:00",
+   "title": "Rajkummar Rao Viral Look From Nikam Biopic Trolled Actor Clarifies In New Post",
+   "url": "https://zeenews.india.com/people/rajkummar-rao-s-new-look-shocks-fans-netizens-react-to-patchy-beard-and-moustache-call-it-polished-and-artificial-3017380.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-16T18:00:00+00:00",
+   "title": "Obama says no evidence of alien contact after podcast remarks go viral",
+   "url": "https://www.newsghana.com.gh/obama-clarifies-aliens-comment-after-viral-interview-sparks-speculation/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-16T23:00:00+00:00",
+   "title": "Creator of Viral AI Tool OpenClaw Joins OpenAI",
+   "url": "https://www.moneycontrol.com/news/business/from-sam-altman-viral-edit-to-ai-summit-delhi-fest-signals-to-india-s-cinema-tech-rise-13829082.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-18T00:00:00+00:00",
+   "title": "Tyra Banks admits she 'went too far' with viral rant at America's Next Top Model contestant",
+   "url": "https://www.the-independent.com/arts-entertainment/tv/news/tyra-banks-documentary-americas-next-top-model-b2921807.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-18T00:00:00+00:00",
+   "title": "The internet is rooting for this abandoned baby monkey and his stuffed animal",
+   "url": "https://tribune.com.pk/story/2593065/abandoned-baby-monkey-punch-goes-viral-after-bonds-with-cuddly-toy-at-japanese-zoo",
+   "useful": true
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-18T13:00:00+00:00",
+   "title": "Michael Jordan Viral Clip Overshadows Tyler Reddick Daytona 500 Victory",
+   "url": "https://slicksandsticks.com/2026/02/17/michael-jordan-viral-clip-overshadows-tyler-reddick-daytona-500-victory/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-18T20:00:00+00:00",
+   "title": "Emmanuel Macron Calls Out Social Media's Free Speech Defense",
+   "url": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/anil-kapoor-drops-pictures-with-french-president-emmanuel-macron-netizens-say-cm-shivaji-rao-and-jhakaas/articleshow/128486974.cms",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-19T12:00:00+00:00",
+   "title": "Memes, jokes flood social media over Galgotias University's robot controversy at AI Summit: 'Proud moment for humanity'",
+   "url": "https://www.livemint.com/news/trends/memes-jokes-flood-social-media-over-galgotias-university-s-robot-controversy-at-ai-summit-proud-moment-for-humanity-11771415349194.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-19T15:00:00+00:00",
+   "title": "Rajpal Yadav shares first social media post after bail: 'Thank you for your love and support' | People News",
+   "url": "https://ianslive.in/rajpal-yadavs-first-social-media-post-after-bail-is-all-about-gratitude-and-love--20260219152438",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-20T10:00:00+00:00",
+   "title": "OpenAI CEO Sam Altman on awkward moment with Anthropic CEO Dario Amodei at India AI Summit going viral; says: I was sort of …",
+   "url": "https://www.newsx.com/india/india-warned-against-deepfake-threats-at-ai-summit-from-alina-amir-to-angel-nuzhat-viral-mms-controversy-is-the-era-of-clickbait-misinformation-over-download-link-169411/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-20T20:00:00+00:00",
+   "title": "She's with us now - Police arrest TikToker Mirabel amid alleged rape claim",
+   "url": "https://foxsanantonio.com/news/offbeat/please-come-arrest-me-photo-of-sexy-police-officer-smiling-with-dogs-goes-viral-french-bulldogs-burbank-police-department-california-cop-animals-pets-social-media-facebook-instagram",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-26T01:00:00+00:00",
+   "title": "Donald Trump's State Of The Union 2026: Meme-Worthy Moments",
+   "url": "https://www.newsx.com/world/un-redacted-jeffrey-epstein-files-leaked-on-dark-web-hours-before-donald-trump-state-of-the-union-speech-viral-claims-spark-buzz-heres-the-truth-172523/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-27T22:00:00+00:00",
+   "title": "'Reason' Selena Gomez is with Benny Blanco after viral feet pics",
+   "url": "https://www.ibtimes.co.uk/manon-bannerman-hiatus-speculation-1781865",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-02-28T12:00:00+00:00",
+   "title": "Israel strikes Iran LIVE: Iran shuts airspace, internet connectivity hit in Tehran after Israel's surprise attack",
+   "url": "https://www.hindustantimes.com/world-news/israel-iran-war-strikes-live-updates-israel-iran-news-middle-east-conflict-netanyahu-khamenei-trump-101772260865905.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-01T02:00:00+00:00",
+   "title": "Jim Carrey goes viral with unrecognizable look at César Awards",
+   "url": "https://timesofindia.indiatimes.com/entertainment/english/hollywood/news/jim-carrey-sparks-speculation-about-going-under-the-knife-actors-new-look-at-cesar-awards-goes-viral/articleshow/128871049.cms",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-01T21:00:00+00:00",
+   "title": "Kelly Osbourne responds to body-shamers after 2026 BRIT Awards look goes viral",
+   "url": "https://www.boredpanda.com/fans-accuse-kelly-osbourne-of-buccal-fat-removal-as-her-brit-awards-look-goes-viral/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-02T07:00:00+00:00",
+   "title": "Fact check: Viral image of Iran Supreme Leader Ayatollah Ali Khamenei's body in airstrike's rubble is AI-generated - World",
+   "url": "https://www.moneycontrol.com/news/trends/ayatollah-khamenei-s-old-post-praising-nehru-s-book-goes-viral-after-his-death-i-didn-t-know-india-13847184.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-03T08:00:00+00:00",
+   "title": "Emma Stone's Viral Look At 2026 Actor Awards",
+   "url": "https://www.dailymail.co.uk/tvshowbiz/article-15605511/2026-actor-awards-sag-viral-moments.html",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-03T10:00:00+00:00",
+   "title": "Was Quentin Tarantino and Family Killed in Israel-Iran War? Truth Behind Viral Bombing Rumours and AI Death Hoax Revealed",
+   "url": "https://www.justjared.com/2026/03/02/quentin-tarantino-is-not-dead-hoax-circulates-social-media-claiming-he-was-victim-in-missile-attack-on-israel/",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-03T11:00:00+00:00",
+   "title": "Iran-Israel news: How AI images are flooding social media",
+   "url": "https://timesofindia.indiatimes.com/technology/tech-news/irans-internet-shutdown-extends-for-more-than-2-days-amid-us-israel-cyberattack-reports/articleshow/128946279.cms",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-03T15:00:00+00:00",
+   "title": "'Red v Blue school wars' warning with social media trend emerging in West Midlands",
+   "url": "https://www.birminghammail.co.uk/black-country/red-v-blue-school-wars-33516837",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-03T21:00:00+00:00",
+   "title": "McDonald's CEO Tries the New Big Arch Burger and it has the internet's attention",
+   "url": "https://timesofindia.indiatimes.com/etimes/trending/never-called-it-a-product-burger-king-chiefs-big-whopper-bite-goes-viral-after-mcdonalds-ceos-awkward-moment/articleshow/128974900.cms",
+   "useful": false
+  },
+  {
+   "case": "punch",
+   "at": "2026-03-05T15:00:00+00:00",
+   "title": "Yorkshire school issues warning over social media trend targeting pupils",
+   "url": "https://katu.com/news/local/police-investigate-social-media-threats-targeting-staff-at-fort-vancouver-high-school-crime-students-teens-local-washginton-community",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-04-30T15:00:00+00:00",
+   "title": "Hailey Bieber shares new picture of Justin Bieber after his crying selfie went viral",
+   "url": "https://www.thehollywoodgossip.com/2024/04/justin-bieber-cries-on-instagram-prompts-new-levels-of-grave-concern/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-04-30T15:00:00+00:00",
+   "title": "Meta Offers $5000 Bonus for Influencers to Post to Threads",
+   "url": "https://www.socialmediatoday.com/news/meta-offers-5000-bonus-influencers-post-threads/714521/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-01T04:00:00+00:00",
+   "title": "Shreya Ghoshal, Sunidhi Chauhan 'breaks the internet' with latest selfie; fans in awe",
+   "url": "https://www.news18.com/movies/shreya-ghoshal-drops-selfie-with-sunidhi-chauhan-to-break-the-internet-fans-say-this-gens-asha-lata-ji-8872716.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-01T12:00:00+00:00",
+   "title": "Dhruv Rathee slams viral posts claiming his wife is Pakistani",
+   "url": "https://www.hindustantimes.com/trending/youtuber-dhruv-rathee-responds-to-viral-posts-claiming-his-wife-is-pakistani-how-desperate-do-you-have-to-be-101714544583180.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-01T13:00:00+00:00",
+   "title": "Court upholds officer's firing for posting racist memes after Bucks player's arrest",
+   "url": "https://www.winnipegfreepress.com/world/2024/04/30/court-upholds-milwaukee-police-officers-firing-for-posting-racist-memes-after-sterling-brown-arrest",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-01T20:00:00+00:00",
+   "title": "Lance Bass trolls Justin Timberlake's 'It's Gonna Be May' meme",
+   "url": "https://www.98fm.com/celeb/justin-timberlake-pokes-fun-at-his-own-its-gonna-be-may-meme-1721058",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-02T12:00:00+00:00",
+   "title": "Viral Pics Suggest Alia Bhatt And Sharvari Wagh Have Begun YRF Spy-Verse Film Prep",
+   "url": "https://www.pinkvilla.com/entertainment/news/did-alia-bhatt-and-sharvari-wagh-start-their-prep-for-yrf-spy-universe-film-pics-go-viral-1301277",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-04T05:00:00+00:00",
+   "title": "I hope my little joke is not seen as expertise: Kasparov after post on Gandhi goes viral",
+   "url": "https://www.prokerala.com/news/articles/a1528171.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-04T22:00:00+00:00",
+   "title": "Dua Lipa calls speaks out on 'humiliating' experience after viral dancing meme",
+   "url": "https://www.elitedaily.com/entertainment/dua-lipa-radical-optimism-lyrics-instagram-captions",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-05T12:00:00+00:00",
+   "title": "Sharmin Segal turns off comments on Instagram: Here's all you need to know about Sanjay Leela Bhansali's niece who was seen in Heeramandi | Hindi Movie News",
+   "url": "https://www.freepressjournal.in/entertainment/casting-her-was-biggest-mistake-netizens-slam-sharmin-segals-acting-in-uncle-sanjay-leela-bhansalis-heeramandi",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-06T10:00:00+00:00",
+   "title": "Samantha Ruth Prabhu Fans Angry, Call Out Fake Viral Nude Pic of Actress",
+   "url": "https://www.oneindia.com/entertainment/samantha-accidentally-share-pic-on-instagram-netizens-claim-3816903.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-06T23:00:00+00:00",
+   "title": "PM Modi Reacts with Amusement to His Viral Post as 'The Detective' on 'X'",
+   "url": "https://zeenews.india.com/india/exclusive-pm-modi-tops-chart-on-social-media-in-popularity-among-political-leaders-check-his-lss-score-2747192.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-07T01:00:00+00:00",
+   "title": "David Beckham says Netflix documentary director was 'very angry' over viral 'be honest' moment",
+   "url": "https://biztoc.com/x/98bc1e247c87bc6b",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-07T01:00:00+00:00",
+   "title": "Model Eugenio Casnighi Says He Was Fired From Met Gala 2024 After Going Viral In 2023",
+   "url": "https://www.justjared.com/photo-gallery/5036873/model-eugenio-casnighi-says-he-got-fired-from-met-gala-after-going-viral-in-2023-01/",
+   "useful": true
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-07T12:00:00+00:00",
+   "title": "'Unprofessional, Disrespectful': Netizens SLAM Arijit Singh For Cutting Nails On Stage During Live Concert",
+   "url": "https://www.hindustantimes.com/entertainment/music/internet-reacts-to-arijit-singh-cutting-nails-on-stage-during-performance-highly-unprofessional-101715072584898.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-07T14:00:00+00:00",
+   "title": "After Meme On Mamata Banerjee, Kolkata Police Demands Maker's Identity",
+   "url": "https://www.ndtv.com/india-news/after-meme-on-mamata-banerjee-kolkata-police-demands-makers-identity-5602515",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-07T23:00:00+00:00",
+   "title": "Dogecoin Is The 'OG' Meme Coin And A 'Billboard' For PEPE And WIF, But: 'Forget SHIB,' Trader Exclaims",
+   "url": "https://insidebitcoins.com/news/pepe-price-prediction-pepe-drops-5-as-experts-say-this-multi-chain-dogecoin-derivative-could-be-the-best-meme-coin-to-buy-now",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-08T21:00:00+00:00",
+   "title": "Beyonce Joins Viral 'II Hands II Heaven' Dance Challenge: Watch",
+   "url": "https://www.aceshowbiz.com/news/view/00224021.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-09T07:00:00+00:00",
+   "title": "IPL 2024: Netizens react after LSG owner's animated chat with skipper KL Rahul goes viral",
+   "url": "https://www.news18.com/viral/tanmay-bhat-spotted-during-lsg-vs-srh-ipl-match-sends-meme-community-into-tizzy-8883445.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-09T13:00:00+00:00",
+   "title": "Deepika Padukone Gets Miffed, Slams Camera As Fan Sneakily Records Her And Ranveer Singh; Netizens React",
+   "url": "https://www.filmibeat.com/bollywood/viral/2024/deepika-padukone-smacks-fans-phone-at-airport-netizens-label-it-as-rude-and-aggressive-395485.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-09T19:00:00+00:00",
+   "title": "Trump Says He's 'Good' With Crypto, Trashes Biden Meme Coin BODEN",
+   "url": "https://biztoc.com/x/2eac133859e4452d",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-10T00:00:00+00:00",
+   "title": "Scots man behind viral dress that 'broke the internet' admits strangling wife",
+   "url": "https://www.cinemablend.com/television/snls-mikey-day-story-behind-his-look-beavis-and-butt-head-sketch-broke-heidi-gardner",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-10T12:00:00+00:00",
+   "title": "Justin and Hailey Bieber announce pregnancy in Instagram post",
+   "url": "https://www.nbcnews.com/pop-culture/pop-culture-news/justin-hailey-bieber-announce-pregnancy-instagram-post-rcna151550",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-12T14:00:00+00:00",
+   "title": "Influencers and Bear Brand celebrate 'matibay' moms this Mother's Day",
+   "url": "https://www.timesnownews.com/lifestyle/events/happy-mothers-day-2024-messages-greetings-wishes-photos-whatsapp-status-instagram-facebook-posts-to-share-article-110039291",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-13T02:00:00+00:00",
+   "title": "Sabrina Carpenter Got a Leonardo DiCaprio Meme Cake for 25th Birthday",
+   "url": "https://www.albawaba.com/entertainment/sabrina-carpenter-mocks-leonardo-dicaprio-birthday-cake-meme-1565984",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-13T12:00:00+00:00",
+   "title": "CBSE Announces Class 12 Board Results And it's All Memes 'Scribbling' On the Internet",
+   "url": "https://www.news18.com/viral/cbse-class-12-board-results-announced-indians-share-viral-memes-on-x-8888535.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-13T13:00:00+00:00",
+   "title": "GameStop shares jump 20% as trader 'Roaring Kitty' who drove meme craze posts again",
+   "url": "https://biztoc.com/x/73eea2fea11d6320",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-13T14:00:00+00:00",
+   "title": "Judi Love's Reaction To Lorraine Kelly's Special Win At 2024 BAFTA TV Awards Goes Viral Online; Check Out Clip HERE",
+   "url": "https://deadline.com/2024/05/judi-loves-reaction-lorraine-kelly-bafta-tv-awards-itv-host-brian-cox-1235913218/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-13T17:00:00+00:00",
+   "title": "Mumbai Dust Storm 'Sweeps' Internet With Memes After First Rain of the Season Hits City",
+   "url": "https://www.news18.com/viral/mumbai-dust-storm-sweeps-internet-with-memes-after-first-rain-of-the-season-hits-city-8888903.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-13T19:00:00+00:00",
+   "title": "Watch: Kareena Kapoor And Saif Ali Khan's Viral-Worthy Kiss In Front Of Mumbai Paps",
+   "url": "https://indianexpress.com/article/entertainment/bollywood/kareena-kapoor-and-saif-ali-khan-kiss-outside-their-mumbai-residence-netizens-call-them-couple-goals-9324931/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-14T11:00:00+00:00",
+   "title": "What Is The 'Gajagamini Walk' Performed By Aditi Rao Hydari In Heeramandi That Has Gone Viral?",
+   "url": "https://www.india.com/entertainment/heeramandi-what-is-the-viral-gajagamini-walk-that-aditi-rao-hydari-performs-with-perfection-in-sanjay-leela-bhansalis-series-6924311/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-14T23:00:00+00:00",
+   "title": "Viral Photo of Baby at Taylor Swift Concert Sparks Outrage",
+   "url": "https://www.kfrxfm.com/syndicated-article/?id=1563874",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-15T10:00:00+00:00",
+   "title": "Blockout2024: Celebrity and Influencer Boycott Sparks Debate",
+   "url": "https://pabaon.com/bang-si-hyuks-treatment-of-le-sserafim-vs-alleged-snubbing-of-newjeans-greetings-sparks-debate-among-k-netizens/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-15T13:00:00+00:00",
+   "title": "'House of the Dragon' Star Olivia Cooke Hated Negroni Spagliato Meme",
+   "url": "https://comicbook.com/tv-shows/news/house-dragon-season-2-star-olivia-cooke-hates-tiktok-trends-stunnin/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-16T11:00:00+00:00",
+   "title": "\"India Landed On Moon, While We...\": Pakistani Lawmaker In Viral Speech",
+   "url": "https://www.livemint.com/news/world/pakistan-mp-syed-mustafa-kamal-fiery-speech-goes-viral-india-reached-moon-we-cant-even-spend-our-reserves-indian-ceos-11715790127638.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-16T17:00:00+00:00",
+   "title": "NFL Responds to Harrison Butker's Viral Graduation Speech",
+   "url": "https://newrepublic.com/post/181615/chiefs-player-butker-bonkers-hateful-graduation-speech",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-17T07:00:00+00:00",
+   "title": "Injured Aishwarya Rai Bachchan Enroute Cannes. \"No One Is As Professional As Her,\" Says The Internet",
+   "url": "https://www.india.com/entertainment/aishwarya-rai-bachchan-with-her-injured-arm-heads-to-cannes-with-daughter-aaradhya-netizens-feel-proud-check-reactions-6933003/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-17T09:00:00+00:00",
+   "title": "'Seriously, Is This Imran Khan?': Viral Clip Of Ex-Pakistan PM With White Hair Sparks Social Media Buzz",
+   "url": "https://dailythepatriot.com/the-supreme-court-started-an-investigation-into-imran-khans-photo-going-viral/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-17T23:00:00+00:00",
+   "title": "Autopsy report: Teen died from eating spicy chip as part of social media challenge",
+   "url": "https://www.theday.com/state/20240516/autopsy-report-teen-died-from-eating-spicy-chip-as-part-of-social-media-challenge/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-20T15:00:00+00:00",
+   "title": "Jr NTR Celebrates Birthday With Friends, Pic Goes Viral",
+   "url": "https://www.filmibeat.com/telugu/news/2024/devara-part-1-first-single-jr-ntrs-fear-song-trends-on-social-media-earns-over-1-5-million-views-397159.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-20T18:00:00+00:00",
+   "title": "TikTok warning as daughter suffers agonising burns in trend",
+   "url": "https://www.harwichandmanningtreestandard.co.uk/news/national/uk-today/24332650.tiktok-warning-daughter-suffers-agonising-burns-trend/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-21T06:00:00+00:00",
+   "title": "South Korea bans viral hit 'idolising' Kim Jong Un",
+   "url": "https://www.yahoo.com/news/south-korea-bans-viral-north-084525955.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-21T10:00:00+00:00",
+   "title": "Japan town blocks Instagram-famous Mt Fuji view",
+   "url": "https://english.kyodonews.net:443/news/2024/05/7e44bb4acc84-japanese-town-installs-barrier-to-block-viral-mt-fuji-photo-spot.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-21T16:00:00+00:00",
+   "title": "Fact Check: Do viral turbulence videos show Singapore Airlines plane?",
+   "url": "https://www.aninews.in/news/business/fssai-marked-cow-urine-circulated-on-social-media-platforms-is-fake-pib-fact-check20240520181932/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-21T22:00:00+00:00",
+   "title": "Cam'ron Goes Viral With Chaotic CNN Interview About Diddy",
+   "url": "https://www.couriermail.com.au/entertainment/rappers-disastrous-cnn-interview-goes-viral-after-hes-asked-about-diddy-scandal/news-story/9bf10ab7256d834af427d1f1b905bdde?nk=5193a077a3da423643df7949d6909fec-1716296528",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-22T13:00:00+00:00",
+   "title": "Bengaluru Woman Shops For Footwear While Attending Team Meeting On Laptop, Internet Reacts",
+   "url": "https://www.hindustantimes.com/trending/peak-bengaluru-moment-woman-goes-shopping-while-attending-team-meeting-internet-says-side-effects-of-work-from-home-101716364109707.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T09:00:00+00:00",
+   "title": "\"Osama Bin Lager\" Beer Goes Viral In UK, Forces Brewery To Shut Website",
+   "url": "https://nypost.com/2024/05/22/lifestyle/osama-bin-laden-themed-beer-sells-out-after-going-viral/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T11:00:00+00:00",
+   "title": "Biden for President campaign looking to hire a meme manager!",
+   "url": "https://www.hindustantimes.com/world-news/us-news/biden-campaigns-job-posting-for-meme-manager-triggers-hilarious-memes-and-jokes-on-internet-101716388700922.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T12:00:00+00:00",
+   "title": "General Election memes see soggy Rishi Sunak lampooned for everything from rain to Larry the cat",
+   "url": "https://www.dailymail.co.uk/news/article-13447665/Brits-react-July-4-snap-election-summer-plans-thrown-chaos-Euros-weddings-BBQs-christenings-garden-parties-doubt.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T13:00:00+00:00",
+   "title": "New Solana Meme Project 'Penguiana' Attracts Solana Whales As SOL Price Soars",
+   "url": "https://www.bignewsnetwork.com/news/274382404/new-solana-meme-project-penguiana-attracts-solana-whales-as-sol-price-soars",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T13:00:00+00:00",
+   "title": "Janhvi Kapoor And Orry Spotted Enjoying RCB Vs RR IPL Match, Photo Goes Viral; See Here",
+   "url": "https://www.hindustantimes.com/trending/ipl-2024-meme-tsunami-unleashes-as-rcb-gets-knocked-out-in-eliminator-with-rr-101716424729952.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T14:00:00+00:00",
+   "title": "Four Seasons Orlando Baby, And This Week's Other Best Memes, Ranked",
+   "url": "https://www.fox35orlando.com/news/four-seasons-orlando-responds-after-babys-viral-tiktok-breaks-the-internet-more-to-come",
+   "useful": true
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T17:00:00+00:00",
+   "title": "Grumpy baby goes viral for hilarious newborn photoshoot",
+   "url": "https://www.fox10phoenix.com/news/grumpy-baby-photoshoot-viral-newborn-cincinnati-ohio",
+   "useful": true
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-23T23:00:00+00:00",
+   "title": "Kelly Rowland Addresses Viral Dispute On Cannes Red Carpet",
+   "url": "https://biztoc.com/x/8fd2f62b0abe7b60",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-24T09:00:00+00:00",
+   "title": "World-famous 'Doge' meme dog Kabosu dies",
+   "url": "https://www.fxstreet.com/cryptocurrencies/news/top-3-meme-coins-dogecoin-shiba-inu-and-bonk-dog-themed-memes-market-cap-exceeds-48-billion-202405231119",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-24T14:00:00+00:00",
+   "title": "deepika padukone latest instagram post",
+   "url": "https://www.moneycontrol.com/entertainment/mommy-to-be-deepika-padukone-to-go-live-for-her-fans-tomorrow-on-instagram-article-12730860.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-24T16:00:00+00:00",
+   "title": "Irish children go viral with their 'song of the summer' The Spark",
+   "url": "https://www.westernpeople.ie/young-children-from-cork-and-clare-go-viral-with-their-song-of-the-summer_arid-17445.html",
+   "useful": true
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-24T17:00:00+00:00",
+   "title": "Man claims Google AI suggested he use glue to stick cheese to pizza. X post goes viral",
+   "url": "https://biztoc.com/x/2201b6072d6d696c",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-24T17:00:00+00:00",
+   "title": "'Wheel of Fortune' contestant's awkward answer goes viral",
+   "url": "https://biztoc.com/x/64a1df693d9ff5f3",
+   "useful": true
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-24T19:00:00+00:00",
+   "title": "Ancient viral DNA in the human genome linked to major psychiatric disorders",
+   "url": "https://en.protothema.gr/ancient-viral-dna-in-the-human-genome-linked-to-major-psychiatric-disorders/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-25T10:00:00+00:00",
+   "title": "Bigg Boss 17 Winner Munawar Faruqui In Hospital Again; Photo Goes Viral",
+   "url": "https://www.timesnownews.com/entertainment-news/tv/mc-stan-seeks-death-from-almighty-bigg-boss-16-winner-cryptic-note-shocks-netizens-article-110389331",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-27T09:00:00+00:00",
+   "title": "'Insanely' viral photo: Shah Rukh Khan and Gauri Khan with IPL trophy after KKR's win : The Tribune India",
+   "url": "https://www.desimartini.com/movies/celebrities/from-wanting-to-make-a-coat-pant-for-shah-rukh-khan-to-sonam-kapoors-insta-post-5-things-nancy-tyagi-revealed-in-the-viral-podcast/8076717721885/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-28T10:00:00+00:00",
+   "title": "'Panchayat' season 3 Twitter review: Netizens think the new season of the Neena Gupta, Jitendra Kumar show is worth all the hype!",
+   "url": "https://www.filmibeat.com/bollywood/ott/2024/panchayat-3-release-date-cast-who-is-sanvikaa-rinki-instagram-biography-upcoming-film-jitendra-kumar-398617.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-28T16:00:00+00:00",
+   "title": "Meme stock GameStop jumps after raising $933 million in share sales",
+   "url": "https://www.marketscreener.com/quote/stock/GAMESTOP-CORP-12790/news/Meme-stock-GameStop-jumps-after-raising-933-million-in-share-sales-46839714/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-30T02:00:00+00:00",
+   "title": "McDonald's pushes back against viral $18 Big Mac claim",
+   "url": "https://www.bnnbloomberg.ca/mcdonald-s-hits-back-against-18-big-mac-social-media-buzz-1.2078778",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-30T03:00:00+00:00",
+   "title": "'All Eyes On Rafah'  Image Shared By Millions On Social Media",
+   "url": "https://www.nbcsandiego.com/news/national-international/all-eyes-on-rafah-image-shared-by-millions-on-instagram-following-israeli-airstrike/3526262/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-30T17:00:00+00:00",
+   "title": "Davido launches his own meme coin, $DAVIDO",
+   "url": "https://www.withinnigeria.com/entertainment/2024/05/30/davido-launches-his-own-meme-coin-davido/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-31T01:00:00+00:00",
+   "title": "The Best Memes About Donald Trump Being Guilty",
+   "url": "https://dayton.binnews.com/content/2024-05-30-social-media-reacts-to-trump-being-found-guilty-in-hush-money-trial/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-31T09:00:00+00:00",
+   "title": "33-year-old photo of PM Modi goes viral as he arrives in Kanniyakumari for meditation",
+   "url": "https://www.moneycontrol.com/news/politics/33-year-old-photo-of-pm-modi-goes-viral-as-he-arrives-in-kanniyakumari-for-meditation-12737165.html",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-31T17:00:00+00:00",
+   "title": "TikTok Is Obsessed with \"Ghost Poops\" | The River 103.7",
+   "url": "https://www.wkrq.com/episode/news-that-didnt-make-the-news-tiktok-is-obsessed-with-ghost-poops/",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-31T17:00:00+00:00",
+   "title": "Google makes fixes to AI-generated search summaries after outlandish answers went viral",
+   "url": "https://qz.com/leaked-google-documents-about-its-search-engine-data-an-1851509445",
+   "useful": false
+  },
+  {
+   "case": "finance",
+   "at": "2024-05-31T22:00:00+00:00",
+   "title": "Viral 'I Go Meow Cat' Passes Away Leaving the Internet Heartbroken",
+   "url": "https://www.indiatimes.com/entertainment/binge/panchayat-season-3-memes-sachiv-ji-phulera-politics-cat-exam-preparation-635402.html",
+   "useful": false
+  }
+ ]
+}

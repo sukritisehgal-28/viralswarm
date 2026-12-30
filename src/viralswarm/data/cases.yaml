@@ -1,0 +1,8 @@
+# Six real viral moments, replayed from GDELT news history. `about` is used only to grade the detector.
+# Thresholds were chosen on the cases marked tune, then tested once on the cases marked test.
+demure:   {title: "Very demure, very mindful", use: tune, about: "demure|jools lebron", deal: 2024-08-19, deal_note: "Verizon's sponsored post"}
+moodeng:  {title: "Moo Deng the pygmy hippo", use: tune, about: "moo.?deng|pygmy hippo|baby hippo", deal: 2024-09-25, deal_note: "Nanyang sandals"}
+ibiza:    {title: "Ibiza Final Boss", use: tune, about: "ibiza final boss|jack kay", deal: 2025-08-21, deal_note: "boohooMAN T-shirts, reported by this date"}
+hawktuah: {title: "Hawk Tuah", use: test, about: "hawk.?tuah|hail?e?y welch", deal: 2024-06-26, deal_note: "Fathead Threads hats, on sale by this date"}
+punch:    {title: "Punch the monkey", use: test, about: "punch.*(monkey|macaque)|(monkey|macaque).*punch", deal: 2026-02-17, deal_note: "IKEA Japan's visit and donation, not a paid deal"}
+finance:  {title: "Man in Finance", use: test, about: "man in finance|megan boni|girl on couch", deal: 2024-05-24, deal_note: "Universal Music deal, reported by this date"}

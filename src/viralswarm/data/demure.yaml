@@ -1,0 +1,29 @@
+# Replay of a public case. Only `public_facts` is real. The posts, the person who negotiates, the
+# prices and the contract are all simulated: no real person is contacted or signed up here.
+id: demure
+title: '"Very demure, very mindful" office makeup clip'
+public_facts:
+  - fact: "First clip dated 5 August 2024 by one source and 2 August by another"
+    sources:
+      - https://www.tubefilter.com/2024/08/20/tiktok-demure-jools-lebron-trend-brand-partners-verizon/amp/
+      - https://www.wikiwand.com/en/articles/Jools_Lebron
+  - fact: "First sponsored post on 19 August 2024"
+    sources:
+      - https://www.tubefilter.com/2024/08/20/tiktok-demure-jools-lebron-trend-brand-partners-verizon/amp/
+simulated_signals:              # synthetic counts, shaped like a spike
+  - {source: bluesky, kind: video_share, authors: 34, start: "2024-08-09T12:00:00+00:00"}
+  - {source: gdelt, kind: article, authors: 6, start: "2024-08-10T09:00:00+00:00"}
+moment:
+  country: US
+  tags: [comedy, beauty, workplace]
+  flags: []                      # e.g. minor, tragedy, crime, health, humiliation, unnamed
+people:
+  uploader: {name: "Demo Creator (simulated)", confidence: 0.95, evidence: "case file"}
+  subject: {name: "Demo Creator (simulated)", confidence: 0.95, evidence: "case file"}
+  rights_holder: {name: "Demo Creator (simulated)", confidence: 0.9, evidence: "case file"}
+contact:
+  address: demo.creator@example.invalid     # .invalid can never receive mail
+  published_at_url: https://example.invalid/bio
+simulated_person:
+  expected_views: 60000
+  min_price_cents: 250000        # private: brands are never told

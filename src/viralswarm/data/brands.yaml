@@ -1,0 +1,40 @@
+# Fictional brands. Budgets and rules are agreed before any moment happens.
+- id: company-a
+  name: "Company A (phone plans, fictional)"
+  category: telecom
+  countries: [US]
+  interests: [comedy, workplace, family, travel]
+  about:
+    - phone plan for commuters and people on the move
+    - funny moments at work, on the bus or in the office
+    - family trips, airports and travel
+  banned_topics: [politics, alcohol]
+  cpm_cents: 5000
+  max_offer_cents: 500000        # private: never shown to a model or to the other side
+  usage_months: 3
+- id: company-b
+  name: "Company B (skincare, fictional)"
+  category: beauty
+  countries: [US, CA]
+  interests: [beauty, self-care, comedy]
+  about:
+    - makeup, lipstick and skincare routines
+    - self-care, face masks and winding down after work
+    - beauty tips with a sense of humour
+  banned_topics: [politics]
+  cpm_cents: 4500
+  max_offer_cents: 400000
+  usage_months: 3
+- id: company-c
+  name: "Company C (grocery, fictional)"
+  category: grocery
+  countries: [UK]
+  interests: [food, family, comedy]
+  about:
+    - cooking, recipes and home-made meals
+    - supermarket groceries and food shopping
+    - friendly neighbours and family life at home
+  banned_topics: [politics]
+  cpm_cents: 3000
+  max_offer_cents: 200000
+  usage_months: 1

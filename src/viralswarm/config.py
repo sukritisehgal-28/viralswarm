@@ -1,0 +1,46 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Everything that differs between this Mac and the cloud comes from the environment."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str
+    author_salt: str
+
+    jetstream_url: str = "wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents"
+    trends_url: str = "https://public.api.bsky.app/xrpc/app.bsky.unspecced.getTrends"
+    gdelt_base: str = "https://data.gdeltproject.org/gdeltv2/"
+
+    # The gate a story must pass before any model may be called.
+    gate_min_sources: int = 2
+    gate_min_authors: int = 25
+    min_fit: float = 0.25                # replays: share of interests in common
+    min_closeness: float = 0.15          # live stories: local text matching, then the model must agree
+    # Bluesky counts as a second source once this many separate people share the story in a day.
+    min_people: int = 5
+    score_every_s: int = 300
+
+    # Spending caps for model calls, checked before every call.
+    lead_cap_usd: float = 0.10
+    day_cap_usd: float = 1.00
+    max_new_leads: int = 5               # at most this many new stories per run
+
+    # Set on GCP only. The two jobs are started by full name; the two logins get limited access.
+    claude_ready: bool = False           # true once a Claude key has been stored
+    pipeline_job: str = ""
+    pages_job: str = ""
+    dashboard_login: str = ""
+    fetcher_login: str = ""
+
+
+class WebSettings(BaseSettings):
+    """The dashboard gets the database address only. It never sees the salt that protects account IDs."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    database_url: str
+
+
+def settings() -> Settings:
+    return Settings()

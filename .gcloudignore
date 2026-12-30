@@ -1,0 +1,21 @@
+# Upload only what the build needs.
+*
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!src
+!src/**
+!tests
+!tests/**
+!web
+!web/**
+**/__pycache__
+**/__pycache__/**
+web/node_modules
+web/node_modules/**
+web/.next
+web/.next/**
+web/out
+web/out/**
+web/*.tsbuildinfo

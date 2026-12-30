@@ -1,0 +1,55 @@
+# Six past cases, graded on the real news pages (opened again each time, never stored here). "a|b" accepts either.
+- id: demure
+  title: "Very demure, very mindful"
+  subject: "Jools Lebron|Joolie Lebron"
+  urls:
+    - https://www.cnn.com/2024/08/13/us/tiktok-demure-mindful-jools-lebron-cec/
+    - https://www.glamour.com/story/the-very-demure-very-mindful-tiktok-trend-explained
+    - https://www.ctvnews.ca/lifestyle/how-tiktok-became-very-demure-very-mindful-1.6999179
+    - https://www.dailydot.com/memes/demure-tiktok-meme-very-mindful/
+    - https://www.capitalfm.com/news/tiktok-very-demure-very-mindful-meaning-original/
+- id: hawktuah
+  title: "Hawk Tuah girl"
+  subject: "Welch"
+  urls:
+    - https://brobible.com/culture/article/hailey-welch-hawk-tuah-girl-taken-over-the-internet/
+    - https://talkradio960.com/ixp/34/p/hawk-tuah-girl-identified-merchadise/
+    - https://www.news18.com/world/hawk-tuah-girl-breaks-the-internet-who-is-she-and-what-does-the-viral-term-mean-8941305.html
+    - https://wegotthiscovered.com/social-media/what-is-the-hawk-tuah-meme/
+    - https://tribune.com.pk/story/2473327/joe-rogan-reacts-to-viral-hawk-tuah-girl
+- id: ibiza
+  title: "Ibiza Final Boss"
+  subject: "Jack Kay"
+  urls:
+    - https://www.cosmopolitan.com/uk/reports/a65612248/who-is-ibiza-final-boss-jack-kay/
+    - https://www.nme.com/news/music/ibiza-final-boss-reveals-identity-after-bob-cut-becomes-viral-sensation-3883174
+    - https://metro.co.uk/2025/08/06/ibiza-final-boss-speaks-15-minutes-fame-23850795/
+    - https://www.manchestereveningnews.co.uk/news/uk-news/ibiza-final-boss-girlfriend-whos-32215241
+    - https://www.boredpanda.com/ibiza-final-boss-speaks-out-after-haircut-goes-viral/
+- id: finance
+  title: "Man in Finance song"
+  subject: "Megan Boni"
+  urls:
+    - https://www.today.com/popculture/music/tiktok-im-looking-for-a-man-in-finance-megan-boni-interview-rcna151152
+    - https://www.thedailybeast.com/tiktokker-megan-boni-says-looking-for-a-man-in-finance-song-was-a-joke
+    - https://www.stereogum.com/2264968/man-in-finance-tiktoker-who-joked-that-shed-made-the-song-of-the-summer-gets-a-major-label-deal/
+    - https://theconversation.com/im-looking-for-a-man-in-finance-how-a-sampled-sound-bite-can-turn-a-dance-track-into-an-earworm-230542
+    - https://www.billboard.com/business/record-labels/man-in-finance-tiktok-sound-creator-label-deal-1235692123/
+- id: moodeng
+  title: "Moo Deng the pygmy hippo"
+  subject: "Khao Kheow"
+  urls:
+    - https://www.bbc.com/news/articles/cy848292dr4o
+    - https://www.theguardian.com/world/2024/sep/13/moo-deng-hippo-tiktok-khao-kheow-open-zoo-thailand-viral
+    - https://www.khaosodenglish.com/tourism/2024/09/12/viral-pygmy-hippo-moo-deng-boosts-khao-kheow-open-zoo-visitors/
+    - https://www.itv.com/news/2024-09-13/viral-pygmy-hippo-moo-deng-becomes-minor-celebrity-in-asia
+    - https://www.cnbctv18.com/wildlife/how-moo-deng-the-pygmy-hippo-went-from-zoo-baby-to-social-media-icon-19475939.htm
+- id: punch
+  title: "Punch the monkey"
+  subject: "Ichikawa"
+  urls:
+    - https://www.tbsnews.net/offbeat/meet-punch-tiny-monkey-who-wont-let-go-his-plush-best-friend-1362956
+    - https://mashable.com/article/punch-macaque-monkey-stuffed-toy-ichikawa-city-zoo-internet-reactions
+    - https://www.nzherald.co.nz/world/baby-monkey-punch-clings-to-stuffed-toy-as-fans-flock-to-japan-zoo/3ZNW5BVDANGMNO6CW4DHMQ3J6E/
+    - https://www.ctvnews.ca/world/article/punch-the-monkey-has-gone-viral-for-the-saddest-of-reasons/
+    - https://www.dexerto.com/entertainment/ikea-donates-plush-toys-to-viral-baby-monkey-punch-3321102/
