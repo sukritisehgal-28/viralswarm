@@ -25,7 +25,7 @@ models:
           - accepted_values:
               arguments:
                 values: [lead opened, lead moved, brand checked, decision, message sent, offer, contract signed, model call,
-                         story found, story alarm, story passed, scored, gap, alert]
+                         story found, story alarm, story passed, scored, gap, alert, pitch]
       - name: lead_id
         data_tests:
           - relationships:
@@ -61,6 +61,12 @@ models:
     columns:
       - name: brand_id
         data_tests: [not_null]
+
+  - name: outbound
+    description: What came of telling companies that had not signed up yet.
+    columns:
+      - name: leads_from
+        data_tests: [unique, not_null]
 
   - name: costs
     description: AI spending by day, model and job.
@@ -111,6 +117,30 @@ unit_tests:
         - { step_no: 6, leads: 1, percent_of_all: 50 }
         - { step_no: 7, leads: 1, percent_of_all: 50 }
         - { step_no: 8, leads: 0, percent_of_all: 0 }
+
+  - name: a_company_counts_once_however_often_it_moves
+    description: One company bids and wins, one says no, one never answers, and one message was never approved.
+    model: outbound
+    given:
+      - input: ref('events')
+        format: sql
+        rows: |
+          select 1 as event_id, 'pitch' as kind, 1 as lead_id, json '{"company_id": "a", "fit": 0.6, "status": "sent"}' as info
+          union all select 2, 'pitch', 1, json '{"company_id": "a", "fit": 0.6, "status": "reminded"}'
+          union all select 3, 'pitch', 1, json '{"company_id": "a", "fit": 0.6, "status": "joined"}'
+          union all select 4, 'offer', 1, json '{"brand_id": "a", "amount_cents": 400000, "status": "visible"}'
+          union all select 5, 'offer', 1, json '{"brand_id": "a", "amount_cents": 400000, "status": "chosen"}'
+          union all select 6, 'pitch', 1, json '{"company_id": "b", "fit": 0.4, "status": "sent"}'
+          union all select 7, 'pitch', 1, json '{"company_id": "b", "fit": 0.4, "status": "declined"}'
+          union all select 8, 'pitch', 1, json '{"company_id": "c", "fit": 0.4, "status": "sent"}'
+          union all select 9, 'pitch', 1, json '{"company_id": "d", "fit": 0.2, "status": "draft"}'
+      - input: ref('leads')
+        format: sql
+        rows: select 1 as lead_id, false as live, 'a' as signed_brand, 4000.0 as signed_usd
+    expect:
+      rows:
+        - { leads_from: replay, leads: 1, messages_written: 4, companies_told: 3, reminded: 1, answered: 2, opted_out: 0,
+            made_an_offer: 1, chosen: 1, signed: 1, percent_answered: 67, percent_made_an_offer: 33, average_fit: 0.4, signed_usd: 4000 }
 
   - name: hours_follow_the_deals_own_clock
     description: One real hour at normal speed, then one real minute at 240 times normal speed, makes five hours.
