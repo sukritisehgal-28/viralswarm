@@ -71,6 +71,7 @@ def test_database_refuses_an_unapproved_send_or_one_sided_contract(pool, cfg, sa
             c.execute(f"{signed}{trick} WHERE lead_id = %s", (lead,))
 
 
+@pytest.mark.proves("Never sends twice")
 def test_text_changed_after_approval_is_not_sent(pool, cfg, saver, monkeypatch):
     """The approval covers the exact text, so an edit slipped in before sending blocks the send."""
     real = pipeline.interrupt

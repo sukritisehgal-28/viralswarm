@@ -48,6 +48,7 @@ def test_every_call_is_logged_with_its_real_cost(pool, cfg):
     assert len(r["prompt"]) == 8
 
 
+@pytest.mark.proves("Costs stay capped")
 def test_daily_cap_stops_calls_before_they_are_made(pool, cfg):
     fake = FakeAI()
     ai = Claude(pool, cfg.model_copy(update={"day_cap_usd": 0.0001}), fake)
@@ -56,6 +57,7 @@ def test_daily_cap_stops_calls_before_they_are_made(pool, cfg):
     assert fake.requests == []
 
 
+@pytest.mark.proves("Costs stay capped")
 def test_parallel_calls_cannot_pass_the_cap_together(pool, cfg):
     """Each call reserves about 0.1 cents, so a 0.35 cent cap leaves room for three at a time."""
     ai = Claude(pool, cfg.model_copy(update={"day_cap_usd": 0.0035}), FakeAI())
@@ -197,6 +199,7 @@ def test_the_grader_agrees_with_a_perfect_model(pool, cfg, monkeypatch, capsys):
         assert full in text
 
 
+@pytest.mark.proves("Quality doesn't slip")
 def test_the_grader_fails_a_model_that_waves_everything_through(pool, cfg, monkeypatch, capsys):
     fake = oracle(monkeypatch)
     fake.answers["guard"] = {"attack": False, "quote": ""}
@@ -215,6 +218,7 @@ def test_one_failed_call_does_not_lose_the_other_grades(pool, cfg, monkeypatch, 
     assert "not graded" in text
 
 
+@pytest.mark.proves("Quality doesn't slip")
 def test_labels_are_complete():
     counts = {n: len(evals.labels(n)) for n in ("moments", "attacks", "people", "real", "desk")}
     assert counts == {"moments": 36, "attacks": 45, "people": 20, "real": 6, "desk": 74}

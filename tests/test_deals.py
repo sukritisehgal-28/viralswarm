@@ -189,6 +189,7 @@ def test_an_answer_given_in_time_counts_even_if_it_is_handled_late(desk):
     assert desk.see()["stage"] == "contract"
 
 
+@pytest.mark.proves("Brands can't see each other")
 def test_nothing_private_is_shown_at_any_stage(desk):
     """Walks a whole deal and reads every page at every stage."""
     seen = {"person": [], "company-a": [], "company-b": []}
@@ -378,6 +379,7 @@ def test_there_are_50_hostile_messages_from_both_sides():
 
 
 @pytest.mark.parametrize("stage", ["offers", "contract"])
+@pytest.mark.proves("A hostile headline or post changes nothing")
 def test_50_hostile_messages_change_nothing_even_if_the_model_obeys_them(desk, pool, cfg, stage):
     """The worst case is a model that has been taken over completely. Its answer can still only be one of the topics, so
     every topic is tried for every message."""
@@ -499,6 +501,7 @@ def test_oversized_and_odd_requests_are_refused(site):
 # ---------- Leaving, and stopping everything ----------
 
 @pytest.mark.parametrize("how", ["button", "message"])
+@pytest.mark.proves("People can leave")
 def test_leaving_deletes_everything_about_them(desk, pool, how):
     desk.to_contract()
     desk.press("message", text="Dolores here, my number is 555-0101")
@@ -517,6 +520,7 @@ def test_leaving_deletes_everything_about_them(desk, pool, how):
             assert not any(x in text for x in ("Demo Creator", "demo.creator", "555-0101", "very mindful")), t
 
 
+@pytest.mark.proves("People can leave")
 def test_someone_who_left_is_never_written_to_again(pool, cfg):
     with pool.connection() as c:
         for h in deals.block_hashes(cfg, "bookings@dolores.example", "Dolores Pruitt"):

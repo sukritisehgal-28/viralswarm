@@ -78,6 +78,7 @@ def test_deleted_account_is_erased(cfg, pool):
     assert one(pool, "SELECT count(*) n FROM signals")["n"] == 1
 
 
+@pytest.mark.proves("Doesn't miss posts")
 def test_restart_recounts_the_open_bucket_exactly(cfg, pool):
     events = [ev(1, "z")]                                                        # partial first bucket: ignored
     events += [ev(10 + i, f"u{i}", minute=10 + i, tag="Demure") for i in range(4)]

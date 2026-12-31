@@ -80,6 +80,7 @@ def test_bad_pages_are_refused(site, path, why):
 @pytest.mark.parametrize("url", ["http://127.0.0.1/", "http://localhost/", "http://10.0.0.5/", "http://169.254.169.254/",
                                  "http://[::1]/", "http://0.0.0.0/", "http://2130706433/", "http://user:pw@example.com/",
                                  "https://example.com:8443/", "ftp://example.com/", "file:///etc/passwd", "http:///x"])
+@pytest.mark.proves("A bad web page can't do damage")
 def test_private_and_odd_addresses_are_never_opened(url):
     with pytest.raises(pages.Blocked):
         pages.get(url)
@@ -135,6 +136,7 @@ def test_an_expired_ticket_does_nothing(pool, cfg):
 
 @pytest.mark.parametrize("sql", ["SELECT * FROM page_jobs", "SELECT * FROM leads", "SELECT * FROM brands", "SELECT * FROM signals",
                                  "UPDATE leads SET outcome = 'signed'", "INSERT INTO outbox VALUES (1)", "CREATE TABLE t (x int)"])
+@pytest.mark.proves("A bad web page can't do damage")
 def test_container_login_can_touch_nothing_else(pool, cfg, sql):
     with as_group(cfg, "page_fetcher") as c, pytest.raises(psycopg.errors.InsufficientPrivilege):
         c.execute(sql)

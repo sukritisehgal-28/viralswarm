@@ -5,7 +5,8 @@
 # In the cloud, TEST_SERVER names a Postgres that is already running, and that one is used instead.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ $# -eq 0 ]; then set -- $(ls tests/test_*.py | sed 's|tests/test_||; s|\.py||'); fi
+all=0
+if [ $# -eq 0 ]; then all=1; set -- $(ls tests/test_*.py | sed 's|tests/test_||; s|\.py||'); fi
 tmp="$(mktemp -d)"
 if [ -n "${TEST_SERVER:-}" ]; then
   uv run python -c 'import sys, psycopg
@@ -26,7 +27,7 @@ else
 fi
 pids=()
 for t in "$@"; do
-  TEST_DATABASE_URL="${url/\%s/$t}" uv run pytest -q --timeout 60 "tests/test_$t.py" >"$tmp/$t.log" 2>&1 9>&- &
+  PROOF="$tmp/$t.proof" TEST_DATABASE_URL="${url/\%s/$t}" uv run pytest -q --timeout 60 "tests/test_$t.py" >"$tmp/$t.log" 2>&1 9>&- &
   pids+=("$!")
 done
 failed=0; n=0
@@ -34,4 +35,5 @@ for t in "$@"; do
   if wait "${pids[$n]}"; then echo "$t: $(tail -1 "$tmp/$t.log")"; else failed=1; echo "== $t"; tail -40 "$tmp/$t.log"; fi
   n=$((n+1))
 done
+if [ $all = 1 ]; then cat "$tmp"/*.proof 2>/dev/null | uv run python scripts/proof.py || failed=1; fi
 exit "$failed"
