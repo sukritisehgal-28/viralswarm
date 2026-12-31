@@ -161,6 +161,10 @@ class Browser:
         out.parent.mkdir(exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", self.folder / "parts.txt", "-c", "copy",
                         "-movflags", "+faststart", out], check=True)
+        # The README shows this one, because GitHub plays no video from a repo.
+        small = ("fps=5,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];"
+                 "[b][p]paletteuse=dither=none:diff_mode=rectangle")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", out, "-vf", small, out.with_suffix(".gif")], check=True)
 
 
 class Copy:
