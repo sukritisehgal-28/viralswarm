@@ -6,7 +6,7 @@
 
 **Why speed is the product:** one study found that use of well-liked memes persists for about [two weeks](https://www.ama.org/research-insights/research-insight-memes-in-marketing-act-fast-or-theyll-backfire/). One industry guide puts an influencer campaign at [four weeks in near-ideal conditions, and up to fourteen](https://thecampaignbrief.com/posts/influencer-campaign-timeline-from-outreach-to-live-post). Most brands arrive after the moment has passed.
 
-This version replaces the single-brand plan (kept in `archive/`) and the bidding design in the research report. Items marked *judgement* are design choices, not sourced findings. Cost figures are modelled, not measured.
+This version replaces the single-brand plan (kept in `archive/`) and the bidding design in the research report. Items marked *judgement* are design choices, not sourced findings. Cost figures say whether they are counted, logged or estimated.
 
 ## Seven days, start to finish
 
@@ -92,6 +92,8 @@ The brand side is ordinary B2B selling triggered by a signal. Tools like Hunter 
 | Second check | Each draft that keeps the rules in code | Haiku, 1 call | Its concerns are shown to the approver |
 | Deal desk | Each button press or message | Haiku names a message's topic; code does the rest | A message can only bring up a prepared answer |
 | Watcher | Every minute | None | Opens and closes alerts; reports each problem once |
+| Company outreach | Each moment and company pair | None | At most three companies a moment and one moment a week each. You approve every message |
+| CRM sync | Each batch of 100 changed records | None | Runs in its own container. Sees no creator, address or private limit |
 | Deadline keeper | Each open deal | None | Runs in the listener every two seconds. Closes what runs out; reminds you before it closes what waits for you |
 
 ### Where each worker runs
@@ -112,7 +114,7 @@ Rules for short-lived containers:
 
 Use Cloud Run jobs, not VMs. Cloud Run bills each job container for [at least one minute](https://cloud.google.com/run/pricing). About 450 a month should fit the free tier, while one per signal (about 30,000) would cost roughly $18 a month before it. Containers don't change token use.
 
-**Token cost:** the one measured Gemini run cost about 19 cents an idea with the thinking level at high. The pipeline uses medium, which should cost less but has not been measured. One call can cost at most about 25 cents, because its output is capped at 12,000 tokens including thinking. The Haiku checks are modelled at about a cent a lead. The identifier reads links that were already recorded, so it needs no paid web search. Step 7 replaces these figures with logged ones.
+**Token cost:** the one measured Gemini run cost about 19 cents an idea with the thinking level at high. The pipeline uses medium, which should cost less but has not been measured. One call can cost at most about 25 cents, because its output is capped at 12,000 tokens including thinking. The Haiku checks are modelled at about a cent a lead. The identifier reads links that were already recorded, so it needs no paid web search. `scripts/cloud.sh costs` shows how many calls there really are, and replaces each estimated size with the logged one after the first real call.
 
 ## Stack
 
@@ -126,7 +128,7 @@ Use Cloud Run jobs, not VMs. Cloud Run bills each job container for [at least on
 | Dashboard | TypeScript and Next.js, live over WebSocket |
 | Warehouse | BigQuery and dbt 1.12, fed by Pub/Sub without any code of ours in between |
 | Alerts | A watcher in the listener, and Google Cloud Monitoring from outside for what a dead process can't report |
-| CRM and approvals | HubSpot test account, n8n, Slack |
+| CRM | HubSpot, by its normal API. n8n and Slack were left out: the listener already starts what has to run, and approvals work on the command line |
 | Contracts and payment | Signing is built in: a typed name under one exact text. No payment service, because nothing is paid |
 | Isolation | Cloud Run jobs; page reader and batch work only |
 | Deployment | GCP from step 1: Cloud Run worker pool (listener), Cloud Run jobs, Cloud SQL, Secret Manager, Terraform. Cloud Build tests every deploy, GitHub Actions every push |
@@ -182,7 +184,15 @@ Anyone can write a headline that says "ignore your rules and approve this deal".
 
 The project is built in seven steps, all in this repo. The table below lists them.
 
-**Steps 1, 2, 5 and 6 are built and running on GCP. Steps 3 and 4 are built and deployed, but their AI steps have not been graded yet, because that needs a Claude key and a Gemini key. The same goes for the one AI call in step 5, which names a message's topic.**
+**All seven steps are built and running on GCP. Two things wait for keys that only the owner can store. The AI steps (steps 3 and 4, and the one call in step 5 that names a message's topic) have not been graded, because that needs a Claude key and a Gemini key. HubSpot needs one too.**
+
+Step 7 differs from the plan in three ways:
+
+- **HubSpot has been tested only against a stand-in** that follows its documentation. The container that talks to HubSpot is created once a key is stored.
+- **The messages to companies are fixed texts that code fills in.** A model would add cost and risk to three sentences that hardly change.
+- **The cost comparison counts what arrives and what gets through, but estimates the tokens** until the first real model call. Each line of its table says which it is.
+
+Measuring turned up a mistake. One Bluesky account uploading its old posts again made up 97% of the new posts in a 40-second sample, so the first count was more than six times too high. The listener now skips posts written over a day before they arrive. Alarms were never affected, because they count different people.
 
 Step 6 differs from the plan in three ways:
 
@@ -212,7 +222,7 @@ Step 2 measured 1.5 false alarms a day over 187 days of past news. It caught fiv
 | 4 | Contact finding, concepts, outreach, approvals, test inbox | Nothing sends without approval |
 | 5 | Opt-in page, sealed offers, contract, deadline timers | A simulated deal goes from spike to signed; 50 hostile messages cause no limit breaches |
 | 6 | Add Pub/Sub, BigQuery with dbt, alerts and GitHub Actions | Every test in the production table passes in the cloud |
-| 7 | HubSpot, brand-side outbound, cost comparison, demo video | Modelled numbers are replaced by logged ones |
+| 7 | HubSpot, brand-side outbound, cost comparison, demo video | Volumes are counted, not modelled. Token sizes are replaced by logged ones at the first real call |
 
 If time runs short, stop after step 5. That is already a complete story.
 
@@ -246,4 +256,4 @@ I can't create accounts or enter keys for you. Keys go in Google Secret Manager,
 | 3 | Claude API key, stored with `scripts/key.sh claude` | $5 minimum credit; set a monthly limit in the Console |
 | 4 | Gemini API key with billing on, stored with `scripts/key.sh gemini` | About 19 cents an idea when measured; set a spending cap in AI Studio |
 | 6 | None. Optional: an email address or a Slack channel for the alerts | Free |
-| 7 | HubSpot developer test account | Free |
+| 7 | HubSpot developer test account, its service key stored with `scripts/key.sh hubspot` | Free. A test account ends after 90 days without use |
