@@ -82,18 +82,31 @@ class Browser:
             return f"document.querySelector({json.dumps(what)})"
         return f"[...document.querySelectorAll('button, a, summary')].find((b) => b.innerText.includes({json.dumps(what)}))"
 
+    def place(self, what: str) -> list[float]:
+        return self.js(f"(() => {{ const r = {self.find(what)}.getBoundingClientRect(); "
+                       "return [r.left + Math.min(r.width / 2, 90), r.top + r.height / 2]; })()")
+
     def click(self, what: str):
         """Moves a pointer there first, so a viewer can follow."""
+        for _ in range(30):
+            if self.js(f"!!{self.find(what)}"):
+                break
+            time.sleep(0.1)
         self.js(f"{self.find(what)}.scrollIntoView({{ block: 'center', behavior: 'smooth' }})")
         yield 0.6
-        x, y = self.js(f"(() => {{ const r = {self.find(what)}.getBoundingClientRect(); "
-                       "return [r.left + Math.min(r.width / 2, 90), r.top + r.height / 2]; })()")
+        at = self.place(what)
+        while (now := self.place(what)) != at:                    # still scrolling
+            yield 1 / FPS
+            at = now
+        x, y = at
         self.js("(() => { let d = document.getElementById('pointer'); if (!d) { d = document.createElement('div'); d.id = 'pointer'; "
                 "Object.assign(d.style, { position: 'fixed', width: '22px', height: '22px', margin: '-11px', borderRadius: '50%', "
                 "background: 'rgba(37,125,224,.45)', border: '2px solid #257de0', zIndex: 9, pointerEvents: 'none', left: '50%', top: '50%', "
                 "transition: 'left .4s, top .4s' }); document.body.append(d); d.getBoundingClientRect(); } "
                 f"d.style.left = '{x}px'; d.style.top = '{y}px'; }})()")
         yield 0.6
+        if not self.js(f"{self.find(what)}.contains(document.elementFromPoint({x}, {y}))"):
+            raise RuntimeError(f"{what} moved away from the pointer")
         for kind in ("mousePressed", "mouseReleased"):
             self.cmd("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
         yield 0.3
@@ -138,7 +151,7 @@ class Browser:
     def text(self, lines: list[str], seconds: float):
         """What a command printed, one line after another. A long text scrolls, so that it stays large enough to read."""
         self.size(1200, HEIGHT)
-        lines = [part for x in lines for part in (textwrap.wrap(x, 100) if len(x) > 118 else [x]) or [""]]
+        lines = [part for x in lines for part in (textwrap.wrap(x, 100) if len(x) > 118 and x[0].isalpha() else [x])]
         size = min(20, 1100 / (max(len(x) for x in lines) * 0.602))
         body = "".join(f"<div class=l style='visibility:hidden'>{html.escape(x) or ' '}</div>" for x in lines)
         self.show(f"<body style='margin:0;padding:28px 50px;background:#111;color:#e8e8e8;font:{size:.1f}px/1.5 Menlo,monospace;"
