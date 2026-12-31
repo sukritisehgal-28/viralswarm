@@ -1,0 +1,25 @@
+# Invented people for judging the writer. Claude wrote these; nobody here is real.
+- id: bus
+  person: Dolores Pruitt
+  brand: company-a
+  facts:
+    - "Dolores Pruitt, a city bus driver in Cleveland, announces every stop like a boxing ring announcer."
+    - "'Innnn this corner, Euclid and East Ninth,' she booms, and the whole bus cheers."
+    - "She says she started doing it to keep a nervous boy calm on his first ride to school alone."
+    - "'I just want people to get off smiling,' Pruitt said."
+- id: mirror
+  person: Tomas Weller
+  brand: company-b
+  facts:
+    - "Tomas Weller, a night-shift security guard in Tucson, gives his reflection a full performance review at 3am."
+    - "'Strong week, Tomas. Posture still a concern,' he tells the lift mirror with a clipboard in his hand."
+    - "Weller said he began doing it to stay awake and now looks forward to it."
+    - "Commenters say they have started reviewing themselves too."
+- id: goose
+  person: Imran Sheikh
+  brand: company-c
+  facts:
+    - "Gerald, a goose in Leeds, has walked postman Imran Sheikh along his whole round every morning for three weeks."
+    - "Gerald hisses at anyone who stops Imran to chat."
+    - "'He's the only supervisor I've ever been scared of,' Sheikh said."
+    - "Sheikh says the attention is lovely, but he still has letters to deliver."

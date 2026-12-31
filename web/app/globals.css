@@ -59,6 +59,7 @@ tr.case td { background: var(--wash); }
 tr.more td { border-top: 0; padding-top: 0; }
 tr.more p { margin: 0 0 6px; } tr.more ul { margin: 0; padding-left: 18px; }
 .chip { font-size: 13px; white-space: nowrap; color: var(--text-secondary); }
+.chip.wrap { white-space: normal; }
 .chip.passed, .verdict.passed { color: var(--good); }
 .chip.alarm, .verdict.late { color: var(--alarm); }
 .verdict.missed { color: var(--bad); }

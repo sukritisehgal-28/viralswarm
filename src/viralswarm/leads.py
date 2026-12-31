@@ -23,7 +23,8 @@ TRIES = 3
 TODO = """
 SELECT EXISTS (SELECT 1 FROM stories s WHERE s.passed_at > now() - interval '24 hours'
                AND NOT EXISTS (SELECT 1 FROM leads l WHERE l.story_id = s.id))
-    OR EXISTS (SELECT 1 FROM leads WHERE NOT simulated AND outcome IS NULL AND updated_at < now() - interval '15 minutes') AS yes
+    OR EXISTS (SELECT 1 FROM leads WHERE NOT simulated AND outcome IS NULL AND waiting_for IS NULL
+               AND updated_at < now() - interval '15 minutes') AS yes
 """
 
 
@@ -42,7 +43,7 @@ def start_job(name: str, args: list[str]) -> None:
 
 def wake(pool: ConnectionPool, cfg: Settings) -> bool:
     """Called by the listener after each scoring run."""
-    if not (cfg.claude_ready and cfg.pipeline_job):
+    if not (cfg.claude_ready and cfg.gemini_ready and cfg.pipeline_job):
         return False
     with pool.connection() as conn:
         if not conn.execute(TODO).fetchone()["yes"]:
@@ -84,7 +85,8 @@ def run_leads(pool: ConnectionPool, graph, cfg: Settings, story_id: int | None =
             else:
                 picked = [story_id]
             new = [x for i in picked if (x := open_lead(pool, i))]
-            old = [r["id"] for r in keeper.execute("SELECT id FROM leads WHERE NOT simulated AND outcome IS NULL ORDER BY id")
+            old = [r["id"] for r in keeper.execute(
+                       "SELECT id FROM leads WHERE NOT simulated AND outcome IS NULL AND waiting_for IS NULL ORDER BY id")
                    if r["id"] not in {x["lead_id"] for x in new}]
             with ThreadPoolExecutor(4) as ex:
                 list(ex.map(lambda x: advance(pool, graph, x["lead_id"], x), new))
@@ -106,7 +108,8 @@ def run_leads(pool: ConnectionPool, graph, cfg: Settings, story_id: int | None =
 
 def waiting(conn) -> list[dict]:
     return conn.execute("SELECT j.lead_id, (j.finished_at IS NOT NULL OR now() > j.deadline) AS ready FROM page_jobs j "
-                        "JOIN leads l ON l.id = j.lead_id WHERE l.outcome IS NULL AND l.attempts < %s", (TRIES,)).fetchall()
+                        "JOIN leads l ON l.id = j.lead_id WHERE l.outcome IS NULL AND l.waiting_for IS NULL "
+                        "AND l.attempts < %s", (TRIES,)).fetchall()
 
 
 def try_containers(pool: ConnectionPool, start: Callable[[str], None], count: int, wait_s: float = 180) -> list[dict]:
@@ -137,7 +140,7 @@ def try_containers(pool: ConnectionPool, start: Callable[[str], None], count: in
             conn.autocommit = False
 
 
-def advance(pool: ConnectionPool, graph, lead: int, first: dict | None = None) -> bool:
+def advance(pool: ConnectionPool, graph, lead: int, first: dict | Command | None = None) -> bool:
     """Moves one lead on. A failure is recorded against that lead only; the others carry on."""
     thread = {"configurable": {"thread_id": f"lead-{lead}"}}
     try:

@@ -1,7 +1,7 @@
 """What each stage decides. Plain functions with no database or graph code.
 
-STUB marks a stage that later steps replace with a model or a better method. The rest is real. Replays of past
-cases use the case file in place of a model, so they are free and always give the same result.
+Replays of past cases use the case file and fixed templates in place of a model, so they are free and always give the
+same result.
 """
 
 import hashlib
@@ -72,7 +72,7 @@ def contact_allowed(country: str) -> Decision:
 
 
 def concept(title: str, brand: dict) -> dict:
-    """STUB: fixed template. Step 4 asks Opus."""
+    """Fixed template, for replays only. Live leads get an idea from Gemini (outreach.py)."""
     return {
         "hook": f"The same calm delivery as {title}, in a new everyday setting",
         "shots": ["Deadpan opening line", "Everyday moment that suits the brand", "Callback to the catchphrase"],
@@ -83,7 +83,7 @@ def concept(title: str, brand: dict) -> dict:
 
 
 def outreach(person: str, title: str, brand: dict, idea: dict) -> tuple[str, str]:
-    """STUB: fixed template. Step 4 asks Opus. No price or limit is mentioned."""
+    """Fixed template, for replays only. No price or limit is mentioned."""
     body = (
         f"Hi {person},\n\nWe loved {title}. {brand['name']} would like to make one paid video with you.\n\n"
         f"The idea: {idea['hook']}. {idea['for_the_creator']}.\n\n"

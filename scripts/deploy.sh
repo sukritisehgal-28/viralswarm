@@ -12,7 +12,6 @@ terraform -chdir=infra state list 2>/dev/null | grep -q '^google_cloud_run_v2_wo
 image="$(terraform -chdir=infra output -raw image_base):$(date +%Y%m%d-%H%M%S)"
 gc builds submit . --config infra/cloudbuild.yaml --substitutions "_IMAGE=$image" \
   --service-account "$(terraform -chdir=infra output -raw builder)" --region "$REGION"
-# Live leads switch on by themselves once a Claude key is stored (scripts/claude_key.sh).
-key="$(gc secrets versions list swarm-anthropic-key --filter state=ENABLED --limit 1 --format 'value(name)' 2>/dev/null || true)"
-tf apply $ok -var "image=$image" -var "claude_ready=$([ -n "$key" ] && echo true || echo false)"
+# Live leads switch on by themselves once both model keys are stored (scripts/key.sh).
+tf apply $ok -var "image=$image" $(keys)
 echo "Listener is running. Try: PROJECT=$PROJECT scripts/cloud.sh status"

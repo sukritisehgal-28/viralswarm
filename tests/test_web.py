@@ -32,6 +32,24 @@ def test_empty_database_still_answers(client):
     assert d["stories"] == [] and d["run"] is None
 
 
+def test_leads_show_where_they_stand_but_no_name_address_or_message(client, pool):
+    with pool.connection() as c:
+        for outcome, waiting in ((None, "outreach"), ("held at identify: only one outlet names Dolores Pruitt", None),
+                                 ("declined at outreach by Sam", None)):
+            lead = c.execute("INSERT INTO leads (case_id, stage, outcome, waiting_for, subject) VALUES "
+                             "('story-1', 'draft', %s, %s, '{\"name\": \"Dolores Pruitt\"}') RETURNING id",
+                             (outcome, waiting)).fetchone()["id"]
+            c.execute("INSERT INTO messages (lead_id, kind, recipient, subject, body, content_hash) "
+                      "VALUES (%s, 'outreach', 'dolores@pruitt.example', 's', 'Hi Dolores', 'x')", (lead,))
+            c.execute("INSERT INTO llm_calls (lead_id, stage, model, cost_usd) VALUES (%s, 'write', 'gemini-4-carbon', 0.1)", (lead,))
+    text = client.get("/api/live").text
+    got = json.loads(text)["leads"]
+    assert got[0]["waiting_for"] == "outreach" and got[0]["cost_usd"] == 0.1
+    assert {x["outcome"] for x in got} == {None, "held at identify", "declined at outreach"}
+    for private in ("Dolores", "pruitt", "Sam", "Hi "):
+        assert private not in text
+
+
 def test_new_scores_are_pushed_to_an_open_page(client, cfg, pool):
     with client.websocket_connect("/ws", headers={"origin": "http://testserver", "host": "testserver"}) as ws:
         assert json.loads(ws.receive_text())["stories"] == []

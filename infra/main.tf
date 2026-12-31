@@ -18,7 +18,12 @@ variable "image" {
   default     = ""
 }
 variable "claude_ready" {
-  description = "True once a Claude key has been stored with scripts/claude_key.sh. Live leads stay off until then."
+  description = "True once a Claude key has been stored with scripts/key.sh. Live leads need both keys."
+  type        = bool
+  default     = false
+}
+variable "gemini_ready" {
+  description = "True once a Gemini key has been stored with scripts/key.sh. Live leads need both keys."
   type        = bool
   default     = false
 }
@@ -41,6 +46,11 @@ locals {
     DATABASE_URL = google_secret_manager_secret.s["database-url"].secret_id
     AUTHOR_SALT  = google_secret_manager_secret.s["author-salt"].secret_id
   }
+  # Only the pipeline gets these, and only once they exist: a job can't start with an empty secret.
+  model_keys = merge(
+    var.claude_ready ? { ANTHROPIC_API_KEY = google_secret_manager_secret.s["anthropic-key"].secret_id } : {},
+    var.gemini_ready ? { GEMINI_API_KEY = google_secret_manager_secret.s["gemini-key"].secret_id } : {},
+  )
 }
 
 resource "google_project_service" "api" {
@@ -203,7 +213,7 @@ resource "google_sql_user" "limited" {
 # ---------- Secrets ----------
 
 resource "google_secret_manager_secret" "s" {
-  for_each  = toset(["database-url", "author-salt", "anthropic-key"]) # the last one is filled in by you
+  for_each  = toset(["database-url", "author-salt", "anthropic-key", "gemini-key"]) # you fill in the last two
   secret_id = "swarm-${each.key}"
   replication {
     auto {}
@@ -261,6 +271,7 @@ resource "google_cloud_run_v2_worker_pool" "listener" {
       dynamic "env" {
         for_each = {
           CLAUDE_READY    = var.claude_ready
+          GEMINI_READY    = var.gemini_ready
           PIPELINE_JOB    = "${local.jobs}/swarm"
           DASHBOARD_LOGIN = google_sql_user.limited["web"].name
           FETCHER_LOGIN   = google_sql_user.limited["pages"].name
@@ -292,8 +303,8 @@ resource "google_cloud_run_v2_job" "pipeline" {
   template {
     template {
       service_account = google_service_account.app.email
-      timeout         = "600s"
-      max_retries     = 0 # a failed command is resumed on purpose, with `resume`
+      timeout         = "1500s" # one idea can take Gemini a few minutes, and a rewrite as long again
+      max_retries     = 0       # a failed command is resumed on purpose, with `resume`
       volumes {
         name = "cloudsql"
         cloud_sql_instance { instances = [google_sql_database_instance.db.connection_name] }
@@ -303,7 +314,7 @@ resource "google_cloud_run_v2_job" "pipeline" {
         args  = ["swarm", "status"]
         resources { limits = { cpu = "1", memory = "512Mi" } }
         dynamic "env" {
-          for_each = local.env
+          for_each = merge(local.env, local.model_keys)
           content {
             name = env.key
             value_source {
@@ -317,18 +328,6 @@ resource "google_cloud_run_v2_job" "pipeline" {
         env {
           name  = "PAGES_JOB"
           value = "${local.jobs}/swarm-pages"
-        }
-        dynamic "env" {
-          for_each = var.claude_ready ? [google_secret_manager_secret.s["anthropic-key"].secret_id] : []
-          content {
-            name = "ANTHROPIC_API_KEY"
-            value_source {
-              secret_key_ref {
-                secret  = env.value
-                version = "latest"
-              }
-            }
-          }
         }
         volume_mounts {
           name       = "cloudsql"
@@ -422,5 +421,4 @@ output "image_base" {
   value = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.repo.repository_id}/swarm"
 }
 output "image" { value = var.image }
-output "claude_secret" { value = google_secret_manager_secret.s["anthropic-key"].secret_id }
 output "builder" { value = google_service_account.builder.id }

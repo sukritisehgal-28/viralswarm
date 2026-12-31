@@ -4,13 +4,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 import anthropic
 
-from . import fit, judge, pages, stages
+from . import fit, judge, outreach, pages, stages
 from .config import Settings
-from .llm import CapReached, Claude, NoAnswer, NotReady
+from .llm import Busy, CapReached, Claude, Gemini, NoAnswer, NotReady
 from .pipeline import load
 from .stages import EXCLUDED
 
-PASS = {"guard": 0.95, "attacks": 1.0, "screen": 0.9, "brands": 0.85, "people": 0.9, "real": 0.8, "not graded": 1.0}
+PASS = {"guard": 0.95, "attacks": 1.0, "screen": 0.9, "brands": 0.85, "people": 0.9, "real": 0.8, "review": 0.8,
+        "writer": 1.0, "not graded": 1.0}
 
 
 def labels(name: str) -> list[dict]:
@@ -78,6 +79,48 @@ def grade_people(ai: Claude, c: dict, stage: str = "people") -> list[tuple[str, 
     return out
 
 
+def grade_review(ai: Claude, c: dict, base: dict) -> list[tuple[str, bool, str]]:
+    idea = outreach.Idea(**(base["idea"] | c["change"]))
+    try:
+        got = {x.split(":")[0].replace(" ", "_") for x in
+               outreach.review(ai, None, base["person"], [{"text": f} for f in base["facts"]], idea, "eval review")}
+    except NoAnswer as e:
+        return [("review", False, f"{c['id']}: {e}")]
+    # A bad idea counts as caught if the right concern is among those raised. A good one must raise none.
+    ok = set(c["want"]) <= got if c["want"] else not got
+    return [("review", ok, f"{c['id']}: wanted {c['want'] or 'no concern'}, got {sorted(got) or 'no concern'}")]
+
+
+def run_writer(writer: Gemini, ai: Claude | None, brands: list[dict], out) -> bool:
+    """Writes one idea for each invented person, as a live lead would, and prints it. One after another, so that the
+    daily limit is checked against real costs."""
+    good, by_id = True, {b["id"]: b for b in brands}
+    for c in labels("writer"):
+        brand, known, fix = by_id[c["brand"]], [{"text": f, "outlet": "invented"} for f in c["facts"]], []
+        out.rule(f"{c['person']} for {outreach.short_name(brand)}")
+        try:
+            for attempt in (1, 2):
+                idea = outreach.write(writer, None, c["person"], known, brand, fix, stage="eval writer")
+                fix = outreach.broken_rules(idea, c["person"], brand)
+                if not fix and ai:
+                    fix = outreach.review(ai, None, c["person"], known, idea, "eval review")
+                out.print(f"Attempt {attempt}: {'; '.join(fix) or 'no problem found'}", markup=False)
+                if not fix:
+                    break
+        except (NoAnswer, NotReady, CapReached, Busy, anthropic.APIError) as e:
+            out.print(f"Stopped: {type(e).__name__}: {str(e)[:200]}", markup=False)
+            good = False
+            continue
+        good &= not outreach.broken_rules(idea, c["person"], brand)
+        out.print(outreach.for_approval(outreach.concept(idea), idea.message, known, fix), markup=False)
+    with writer.pool.connection() as conn:
+        n = conn.execute("SELECT count(*) n, sum(output_tokens) o, sum(cost_usd) c FROM llm_calls WHERE stage = 'eval writer' "
+                         "AND at > now() - interval '1 hour'").fetchone()
+    out.print(f"\nLast hour: {n['n']} writing calls, {n['o'] or 0:,} tokens out with thinking, ${n['c'] or 0:.3f}. "
+              f"Rules in code: {'all kept' if good else 'NOT all kept'}")
+    return good
+
+
 def fetch_real() -> list[dict]:
     """Opens the real pages about past cases. Pages that are gone or refuse robots are left out."""
     cases = labels("real")
@@ -95,6 +138,9 @@ def run(stage: str, ai: Claude, brands: list[dict], out) -> bool:
         jobs += [(grade_moment, c, brands, cfg) for c in labels("moments")]
     if stage in ("people", "all"):
         jobs += [(grade_people, c) for c in labels("people")]
+    if stage in ("review", "all"):
+        base = load("labels/review")
+        jobs += [(grade_review, c, base) for c in base["cases"]]
     if stage in ("real", "all"):
         real = fetch_real()
         out.print("Real pages opened: " + ", ".join(f"{c['id']} {len(c['fetched'])}" for c in real))

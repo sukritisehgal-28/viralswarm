@@ -2,11 +2,12 @@ import json
 import os
 from types import SimpleNamespace
 
+import httpx
 import psycopg
 import pytest
 from langgraph.checkpoint.postgres import PostgresSaver
 
-from viralswarm import judge, pipeline
+from viralswarm import judge, outreach, pipeline
 from viralswarm.config import Settings
 from viralswarm.db import make_pool, migrate
 
@@ -43,17 +44,53 @@ def one(pool, sql, *args):
         return c.execute(sql, args).fetchone()
 
 
+IDEA = {
+    "title": "The Undefeated Phone Bill",
+    "hook": "In an empty hall, Dolores grips a desk lamp like a ring microphone: 'Innnn this corner!'",
+    "shots": ["A friend holds up an envelope stamped SURPRISE FEE and flexes.", "She presents the champion: a Company A bill.",
+              "The bell rings. Both envelopes just lie on the table while she commentates wildly.",
+              "She whispers 'exactly the same as last month' and lifts the bill."],
+    "last_line": "Company A. The most boring fight in Cleveland.", "brand_role": "Company A is the calm champion.",
+    "gain": "She shows she can carry a comedy piece on her own terms.",
+    "message": "Hi Dolores, your jokes made our week. I'm writing for Company A, a phone company that would pay you to make one "
+               "short video. The idea is yours to change or refuse. Would you like to hear more?"}
+
+
+class FakeGemini:
+    """Stands in for Google's server. Each answer is an idea, a (status code, body) pair, or an error to raise."""
+
+    def __init__(self, *answers):
+        self.answers, self.requests = list(answers) or [IDEA], []
+        self.http = httpx.Client(transport=httpx.MockTransport(self.reply))
+
+    def reply(self, request):
+        self.requests.append(request)
+        a = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        if isinstance(a, Exception):
+            raise a
+        if isinstance(a, tuple):
+            return httpx.Response(a[0], json=a[1])
+        return httpx.Response(200, json={
+            "status": "completed", "usage": {"total_input_tokens": 1000, "total_output_tokens": 500, "total_thought_tokens": 4500},
+            "steps": [{"type": "thought", "signature": "x"},
+                      {"type": "model_output", "content": [{"type": "text", "text": json.dumps(a)}]}]})
+
+    def sent(self, n=-1):
+        return json.loads(self.requests[n].content)
+
+
 class FakeAI:
     """Stands in for the Claude client. Records every request, and answers by which question is being asked."""
 
     def __init__(self, **answers):
-        self.answers = {"guard": {"attack": False, "quote": ""}, **answers}
+        self.answers = {"guard": {"attack": False, "quote": ""}, "review": {"concerns": []}, **answers}
         self.requests = []
         self.messages = self
 
     def create(self, **kw):
         self.requests.append(kw)
-        kind = {judge.GUARD: "guard", judge.SCREEN: "screen", judge.PEOPLE: "people"}[kw["system"]]
+        kind = {judge.GUARD: "guard", judge.SCREEN: "screen", judge.PEOPLE: "people", outreach.FACTS: "facts",
+                outreach.REVIEW: "review"}[kw["system"]]
         a = self.answers[kind]
         a = a(kw["messages"][2]["content"][0]["content"]) if callable(a) else a
         if isinstance(a, Exception):

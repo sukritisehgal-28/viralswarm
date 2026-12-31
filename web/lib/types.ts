@@ -8,8 +8,13 @@ export type Story = {
 
 export type Video = { platform: string; url: string; people: number; recent: number; first_seen: string; made_at: string | null };
 
+export type Lead = {
+  id: number; title: string; simulated: boolean; stage: string; waiting_for: "contact" | "outreach" | "contract" | null;
+  outcome: string | null; updated_at: string; cost_usd: number;
+};
+
 export type Snapshot = {
-  type: "snapshot"; stories: Story[]; videos: Video[];
+  type: "snapshot"; stories: Story[]; videos: Video[]; leads: Lead[];
   totals: { articles: number; shares: number; posts: number; recording_since: string | null; alarms: number; passed: number; gaps: number };
   run: { at: string; baseline_days: number; took_ms: number; articles: number } | null;
   sources: { source: string; updated_at: string }[];

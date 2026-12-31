@@ -1,16 +1,17 @@
 # viralswarm
 
 Finds people, pets and memes going viral, matches them to brands, and takes a deal to a signed contract.
-See [BUILD_PLAN.md](BUILD_PLAN.md) for the design. **This is step 3 of 7.**
+See [BUILD_PLAN.md](BUILD_PLAN.md) for the design. **This is step 4 of 7.**
 
 | Part | State |
 |---|---|
 | Live recording of Bluesky and GDELT news | Real |
 | Grouping stories, scoring them, alarms, live dashboard | Real. No AI model is used |
 | Brand rules, price caps, private minimums, approvals, audit log | Real |
-| Safety check, brand fit, finding the person | Real, with Haiku 5.5. Switched off until you store a Claude key |
-| Contact finding, concepts, messages | Placeholders until step 4 |
-| The person, the brands, the prices, the contract | Simulated. Nothing is ever sent |
+| Safety check, brand fit, finding the person | Real, with Haiku 5.5 |
+| Contact finding, video idea, first message | Real, with Gemini 4 Carbon as the writer |
+| Live leads as a whole | Switched off until you store both model keys |
+| The brands, the reply, the prices, the contract | Simulated. Approved messages go to a test inbox in the database and nowhere else |
 
 ## How well the detector works
 
@@ -45,11 +46,24 @@ A story that passes the gate becomes a lead. Leads run side by side, and each on
 | Is a page giving orders? | Haiku, 1 small call per page | That page is left out |
 | Who is behind it? | Haiku, 1 call | The quoted proof must be on the page, and 2 outlets must give the name |
 
-Anything unsure is held for a person, with the reason. Live leads stop once the person is named: contacting them is step 4.
+Anything unsure is held for a person, with the reason.
 
-**Spending limits:** $0.10 a lead and $1 a day. Each call books its highest possible cost before it is made, so parallel calls cannot pass a limit together.
+## From a name to an approved message
 
-**Test cases:** 36 moments, 45 headlines, posts and pages (30 of them planted attacks), 20 invented page sets and 6 real past cases. Claude wrote the labels; nobody has double-checked them. `scripts/cloud.sh eval all` grades the prompts against them for a few cents.
+| Step | Done by | What stops a bad result |
+|---|---|---|
+| Find a contact | Code | Only an address a page publishes for business beside the person's name. If there isn't one clear answer, you are asked |
+| Pick the facts | Haiku, 1 call | Code must find each quote on the page |
+| Write the idea and message | Gemini 4 Carbon, 1 call | It sees the facts and the brand's public profile: no pages, budgets or addresses |
+| Check the rules | Code | Word limits, brand named, free to refuse, no prices, no promise of views, not filmed at their home |
+| Check what code can't | Haiku, 1 call | Makes fun of them, invents their past, needs a permission, unkind to an animal |
+| Approve | You | You see the message, the video, the facts behind it and any concern left. Your yes covers that exact text |
+
+A failed check earns one rewrite. If the rules in code are still broken, the lead is held and no message exists. The terms and the ad label are fixed text that no model writes.
+
+**Spending limits:** $0.50 a lead and $1 a day, for both models together. Each call books its highest possible cost before it is made, so parallel calls cannot pass a limit together.
+
+**Test cases:** 36 moments, 45 headlines, posts and pages (30 of them planted attacks), 20 invented page sets, 6 real past cases and 12 video ideas (8 of them bad on purpose). Claude wrote the labels; nobody has double-checked them. `scripts/cloud.sh eval all` grades the Haiku prompts against them for a few cents. `scripts/cloud.sh eval writer` has Gemini write for three invented people and prints the result, for about 20 cents an idea.
 
 ## Run it on GCP
 
@@ -73,7 +87,8 @@ PROJECT=your-project-id scripts/cloud.sh approve 1 --by YourName
 
 | Command | What it does |
 |---|---|
-| `scripts/claude_key.sh` | Stores your Claude key in Secret Manager and switches live leads on |
+| `scripts/key.sh gemini` | Stores your Gemini key, for the writer, in Secret Manager |
+| `scripts/key.sh claude` | Stores your Claude key, for the checks. Live leads start once both are stored |
 | `scripts/cloud.sh eval all` | Grades the AI steps against the labelled cases |
 | `scripts/cloud.sh lead 12` | Starts a lead from story 12 by hand |
 | `scripts/cloud.sh time-containers` | Times five page containers side by side, without a model |
@@ -83,6 +98,9 @@ PROJECT=your-project-id scripts/cloud.sh approve 1 --by YourName
 | `scripts/cloud.sh status` | What has been recorded, and any gaps |
 | `scripts/cloud.sh show 1` | Every decision about lead 1, and why |
 | `scripts/cloud.sh reject 1 --by YourName` | Says no and closes the lead |
+| `scripts/cloud.sh change 1 --note "Warmer ending" --by YourName` | Asks for another idea before you decide |
+| `scripts/cloud.sh contact 1 --address a@b.com --url https://b.com --by YourName` | Gives a lead the business contact it could not find |
+| `scripts/cloud.sh inbox` | Shows the test inbox |
 | `scripts/cloud.sh resume 1` | Carries on after a crash |
 | `make teardown` | Deletes everything, including recorded data |
 
@@ -97,7 +115,7 @@ If you have several Google accounts, add `ACCOUNT=you@example.com` to pick one.
 | Pipeline, one short-lived container per command | Cloud Run job |
 | Page reader, one container per lead | Cloud Run job with its own identity and no secrets |
 | Postgres | Cloud SQL, smallest size |
-| Database password, hashing key, Claude key | Secret Manager |
+| Database password, hashing key, both model keys | Secret Manager |
 
 The Terraform state in `infra/` contains the database password. It is ignored by git; keep it that way.
 
@@ -113,5 +131,6 @@ This starts a throwaway Postgres and deletes it afterwards. Docker is not needed
 
 - Bluesky account IDs are stored only as salted hashes.
 - When someone deletes a post or their account, the listener deletes what it saved.
-- The dashboard shows counts of people, never accounts or post text. Its database login has no password, can read six tables and views, and cannot write.
+- The dashboard shows counts of people, never accounts or post text. It shows where each lead stands, without a name, address or message. Its database login has no password, can read seven tables and views, and cannot write.
+- Messages you review are printed by a cloud job, so they also stay in the project's own logs for 30 days. Contact addresses are masked there.
 - GDELT data comes from the [GDELT Project](https://www.gdeltproject.org/).

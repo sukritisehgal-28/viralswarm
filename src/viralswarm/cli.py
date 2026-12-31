@@ -13,12 +13,12 @@ from langgraph.types import Command
 from rich.console import Console
 from rich.table import Table
 
-from . import evals, leads, live, pipeline
+from . import evals, leads, live, outreach, pipeline
 from . import replay as replays
 from .config import settings
 from .db import grant_logins, make_pool, migrate
 from .listeners import listen as run_listeners
-from .llm import Claude
+from .llm import Claude, Gemini
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 out = Console(width=130)
@@ -33,7 +33,8 @@ def open_graph(live_leads: bool = False):
         with make_pool(cfg.database_url) as pool:
             pipeline.seed_brands(pool)
             yield pool, pipeline.build(pool, cfg, saver, Claude(pool, cfg) if live_leads else None,
-                                       lambda ticket: leads.start_job(cfg.pages_job, ["python", "-m", "viralswarm.pages", ticket]))
+                                       lambda ticket: leads.start_job(cfg.pages_job, ["python", "-m", "viralswarm.pages", ticket]),
+                                       Gemini(pool, cfg, os.environ["GEMINI_API_KEY"]) if live_leads else None)
 
 
 def thread(lead: int) -> dict:
@@ -48,7 +49,9 @@ def report(graph, lead: int) -> None:
         out.rule(f"Waiting for you: {w['title']}")
         out.print(w["text"], markup=False)
         out.rule()
-        out.print(f"Lead {lead} is paused. Answer with: approve {lead} --by NAME, or reject {lead} --by NAME", markup=False)
+        yes = {"contact": f"contact {lead} --address ADDRESS --url PAGE --by NAME"}.get(w["kind"], f"approve {lead} --by NAME")
+        more = f", change {lead} --note WHAT --by NAME" if w["kind"] == "outreach" and st.values["case"].get("live") else ""
+        out.print(f"Lead {lead} is paused. Answer with: {yes}{more}, or reject {lead} --by NAME", markup=False)
     else:
         out.print(f"Lead {lead} finished: {st.values.get('outcome')}", markup=False)
 
@@ -72,26 +75,67 @@ def run(case: str, auto: bool = typer.Option(False, help="Approve automatically.
             show_lead(pool, lead)
 
 
-def answer(lead: int, by: str, approved: bool) -> None:
-    with open_graph() as (_, graph):
+def answer(lead: int, by: str, approved: bool, kinds: tuple[str, ...], write: bool = False, **extra: str) -> None:
+    """Passes on a person's answer. `write` is for answers that make the models work again."""
+    if write:
+        need_keys()
+    with open_graph(live_leads=write) as (pool, graph):
         st = graph.get_state(thread(lead))
-        if not any("title" in i.value for t in st.tasks for i in t.interrupts):
-            out.print(f"Lead {lead} is not waiting for an answer.")
+        kind = next((i.value["kind"] for t in st.tasks for i in t.interrupts if "title" in i.value), None)
+        if kind not in kinds or ("change" in extra and not st.values["case"].get("live")):
+            out.print(f"Lead {lead} is not waiting for that. It is waiting for: {kind or 'nothing'}", markup=False)
             raise typer.Exit(1)
-        graph.invoke(Command(resume={"approved": approved, "by": by}), thread(lead))
+        resume = Command(resume={"approved": approved, "by": by, **extra})
+        if not st.values["case"].get("live"):
+            graph.invoke(resume, thread(lead))
+        elif not leads.advance(pool, graph, lead, resume):
+            out.print("Your answer is saved, but the next step failed. The next run tries it again.")
+            show_lead(pool, lead)
+            raise typer.Exit(1)
         report(graph, lead)
 
 
-@app.command()
-def approve(lead: int, by: str = typer.Option(..., help="Your name, kept in the audit log.")):
-    """Say yes to whatever the lead is waiting for."""
-    answer(lead, by, True)
+BY = typer.Option(..., help="Your name, kept in the audit log.")
 
 
 @app.command()
-def reject(lead: int, by: str = typer.Option(...)):
+def approve(lead: int, by: str = BY):
+    """Say yes to the message or the contract that a lead is waiting to send or sign."""
+    answer(lead, by, True, ("outreach", "contract"))
+
+
+@app.command()
+def reject(lead: int, by: str = BY):
     """Say no. The lead closes."""
-    answer(lead, by, False)
+    answer(lead, by, False, ("contact", "outreach", "contract"))
+
+
+@app.command()
+def change(lead: int, note: str = typer.Option(..., help="What should be different."), by: str = BY):
+    """Ask the writer for another idea before you decide. Costs one or two writing calls."""
+    answer(lead, by, False, ("outreach",), write=True, change=note)
+
+
+@app.command()
+def contact(lead: int, address: str = typer.Option(..., help="A business address they publish themselves."),
+            url: str = typer.Option(..., help="The https page where you saw it."), by: str = BY):
+    """Give a lead the business contact it could not find by itself."""
+    if not outreach.is_email(address) or not url.startswith("https://"):
+        out.print("That needs an email address, and the https:// page where it is published.")
+        raise typer.Exit(1)
+    answer(lead, by, True, ("contact",), write=True, address=address, url=url)
+
+
+@app.command()
+def inbox(count: int = 5):
+    """The latest messages in the test inbox. Nothing here ever left the system."""
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        rows = conn.execute("SELECT m.*, o.delivered_at, a.approver FROM outbox o JOIN messages m ON m.id = o.message_id "
+                            "JOIN approvals a ON a.id = m.approval_id ORDER BY o.delivered_at DESC LIMIT %s", (count,)).fetchall()
+    for r in rows:
+        out.rule(f"Lead {r['lead_id']}, {r['delivered_at']:%d %b %Y %H:%M}, approved by {r['approver']}")
+        out.print(f"To: {outreach.mask(r['recipient'])}\nSubject: {r['subject']}\n\n{r['body']}", markup=False)
+    out.print(f"{len(rows)} message(s) shown.")
 
 
 @app.command()
@@ -134,16 +178,20 @@ def show(lead: int):
         show_lead(pool, lead)
 
 
-def need_claude() -> None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        out.print("There is no Claude key yet. Store one with: scripts/claude_key.sh")
+def need_keys(*names: str) -> None:
+    """Live leads need both: Claude checks and Gemini writes."""
+    missing = [n for n in names or ("claude", "gemini")
+               if not os.environ.get({"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}[n])]
+    for n in missing:
+        out.print(f"There is no {n.title()} key yet. Store one with: scripts/key.sh {n}")
+    if missing:
         raise typer.Exit(1)
 
 
 @app.command("leads")
 def leads_cmd():
     """Take every story that passed the gate as far as it can go. The listener starts this when needed."""
-    need_claude()
+    need_keys()
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     with open_graph(live_leads=True) as (pool, graph):
@@ -154,7 +202,7 @@ def leads_cmd():
 @app.command()
 def lead(story: int):
     """Start a lead from one recorded story by hand, even if it has not passed the gate."""
-    need_claude()
+    need_keys()
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     with open_graph(live_leads=True) as (pool, graph):
@@ -182,13 +230,18 @@ def time_containers(count: int = 5):
 
 
 @app.command("eval")
-def eval_cmd(stage: str = typer.Argument("all", help="guard, screen, people, real or all")):
-    """Grade the model steps against labelled cases. Costs a few cents."""
-    need_claude()
+def eval_cmd(stage: str = typer.Argument("all", help="guard, screen, people, real, review or all. Or: writer")):
+    """Grade the model steps against labelled cases, for a few cents. `writer` is separate, because Gemini costs more."""
+    need_keys("gemini" if stage == "writer" else "claude")
     cfg = settings()
     migrate(cfg.database_url)
     with make_pool(cfg.database_url) as pool:
-        ok = evals.run(stage, Claude(pool, cfg, retries=6), pipeline.load("brands"), out)
+        if stage == "writer":
+            ok = evals.run_writer(Gemini(pool, cfg, os.environ["GEMINI_API_KEY"]),
+                                  Claude(pool, cfg, retries=6) if os.environ.get("ANTHROPIC_API_KEY") else None,
+                                  pipeline.load("brands"), out)
+        else:
+            ok = evals.run(stage, Claude(pool, cfg, retries=6), pipeline.load("brands"), out)
     raise typer.Exit(0 if ok else 1)
 
 

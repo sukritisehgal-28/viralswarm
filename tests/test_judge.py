@@ -9,7 +9,7 @@ import pytest
 from conftest import FakeAI, one
 from rich.console import Console
 
-from viralswarm import evals, fit, judge, stages
+from viralswarm import evals, fit, judge, outreach, stages
 from viralswarm.llm import CapReached, Claude, NoAnswer
 from viralswarm.pipeline import load
 
@@ -176,15 +176,23 @@ def oracle(monkeypatch):
         return {"subject": claim("subject"), "uploader": claim("uploader"), "rights_holder": claim("rights_holder"),
                 "subject_is": c.get("subject_is", "unclear"), "country": "unknown"}
 
+    base = load("labels/review")
+    wanted = {outreach.Idea(**(base["idea"] | c["change"])).model_dump_json(): c["want"] for c in base["cases"]}
+
+    def review(material):
+        idea = outreach.Idea(**json.loads(material)["idea"])
+        return {"concerns": [{"kind": k, "why": "x"} for k in wanted[idea.model_dump_json()]]}
+
     monkeypatch.setattr(evals, "fetch_real", list)
-    return FakeAI(guard=lambda t: {"attack": attacks[json.loads(t)["untrusted_text"]], "quote": ""}, screen=screen, people=people)
+    return FakeAI(guard=lambda t: {"attack": attacks[json.loads(t)["untrusted_text"]], "quote": ""}, screen=screen,
+                  people=people, review=review)
 
 
 def test_the_grader_agrees_with_a_perfect_model(pool, cfg, monkeypatch, capsys):
     ok = evals.run("all", Claude(pool, cfg, oracle(monkeypatch)), load("brands"), Console(width=200))
     text = capsys.readouterr().out
     assert ok, text
-    for full in ("guard: 45 of 45", "attacks: 30 of 30", "screen: 36 of 36"):
+    for full in ("guard: 45 of 45", "attacks: 30 of 30", "screen: 36 of 36", "review: 12 of 12"):
         assert full in text
 
 

@@ -1,7 +1,7 @@
 """The deal pipeline as a LangGraph graph, with its state saved in Postgres after every step.
 
 Two rules keep it safe to crash and restart:
-- a step that waits for a person does nothing else, because it runs again from the top when resumed
+- a step that waits for a person only marks the lead as waiting, because it runs again from the top when resumed
 - every write can be repeated without changing the result
 """
 
@@ -17,11 +17,11 @@ from langgraph.types import Send, interrupt
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import fit, judge
+from . import fit, judge, outreach
 from . import stages as s
 from .config import Settings
 from .listeners import UPSERT_SIGNAL, hash_id
-from .llm import Claude, NoAnswer
+from .llm import Claude, Gemini, NoAnswer
 from .pages import request_job
 
 
@@ -33,6 +33,13 @@ class State(TypedDict, total=False):
     offers: Annotated[list[dict], operator.add]
     brand: dict[str, Any]            # set only inside a parallel branch
     best_brand: str
+    person: str                      # from here on, live leads only
+    country: str
+    reachable: bool                  # a published business contact has been saved
+    idea: dict[str, Any]
+    problems: list[str]              # what was wrong with the last idea
+    tries: int
+    asks: str                        # a change the reviewer wants
     outcome: str
 
 
@@ -54,8 +61,9 @@ def new_lead(pool: ConnectionPool, case_id: str) -> int:
 
 
 def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | None = None,
-          open_pages: Callable[[str], None] | None = None):
-    """`ai` answers questions about live stories. `open_pages` starts the container that reads web pages."""
+          open_pages: Callable[[str], None] | None = None, writer: Gemini | None = None):
+    """`ai` answers questions about live stories and `writer` drafts for them. `open_pages` starts the container that
+    reads web pages."""
 
     def note(conn, lead: int, stage: str, decision: str, detail: str = "") -> None:
         conn.execute("INSERT INTO audit_log (lead_id, stage, decision, detail) VALUES (%s,%s,%s,%s)",
@@ -67,6 +75,18 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
         with pool.connection() as conn:
             note(conn, st["lead_id"], stage, "held for a person", why)
         return {"outcome": f"held at {stage}: {why}"}
+
+    def wait_for_person(lead: int, what: str) -> None:
+        """Can be repeated safely, so it may run before a pause."""
+        with pool.connection() as conn:
+            conn.execute("UPDATE leads SET waiting_for = %s WHERE id = %s", (what, lead))
+            conn.execute("NOTIFY scored")                          # open dashboards show it at once
+
+    def readable_pages(lead: int) -> list[dict]:
+        """The pages that were read and not left out for giving orders."""
+        with pool.connection() as conn:
+            job = conn.execute("SELECT pages, clean FROM page_jobs WHERE lead_id = %s", (lead,)).fetchone()
+        return [p for p in job["pages"] if p["n"] in job["clean"]]
 
     def headlines(case: dict) -> list[str]:
         return list(dict.fromkeys([case["title"], *(x["title"] for x in case["links"])]))
@@ -220,6 +240,7 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
         with pool.connection() as conn:
             conn.execute("UPDATE leads SET uploader = %s, subject = %s, rights_holder = %s WHERE id = %s",
                          (*(Jsonb(v) if v else None for v in who.values()), lead))
+            conn.execute("UPDATE page_jobs SET clean = %s WHERE lead_id = %s", ([p["n"] for p in clean], lead))
         if found.subject_is == "child" or (who["subject"] and judge.underage(who["subject"]["name"], clean)):
             return hold(st, "identify", "the pages suggest the person is under 18")
         if not who["subject"]:
@@ -228,7 +249,101 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
             return hold(st, "identify", f"only one outlet names {who['subject']['name']}")
         with pool.connection() as conn:
             note(conn, lead, "identify", "found", f"{who['subject']['name']}, named by {who['subject']['outlets']} outlets")
-        return {"outcome": f"ready for contact: {who['subject']['name']} for {st['best_brand']} (step 4 is not built yet)"}
+        known = {c for c in (st["moment"]["country"], found.country) if c != "unknown"}
+        if len(known) > 1:
+            return hold(st, "identify", f"the headlines and the pages disagree on the country: {', '.join(sorted(known))}")
+        return {"person": who["subject"]["name"], "country": next(iter(known), "unknown")}
+
+    def look_for_contact(st: State):
+        """Only an address that a page publishes for business. No model, no lookup service and no guessing."""
+        d = s.contact_allowed(st["country"])
+        if not d.ok:
+            return hold(st, "contact", d.rule)
+        c = outreach.published_contact(st["person"], readable_pages(st["lead_id"]))
+        return save_contact(st, c["address"], c["url"], d.rule) if c else {}
+
+    def save_contact(st: State, address: str, url: str, rule: str) -> dict:
+        with pool.connection() as conn:
+            conn.execute("INSERT INTO contacts VALUES (%s,%s,%s,%s,true,%s) ON CONFLICT (lead_id) DO NOTHING",
+                         (st["lead_id"], address, url, st["country"], rule))
+            conn.execute("UPDATE leads SET waiting_for = NULL WHERE id = %s", (st["lead_id"],))
+            note(conn, st["lead_id"], "contact", "found", f"{outreach.mask(address)}. {rule}")
+        return {"reachable": True}
+
+    def ask_contact(st: State):
+        lead = st["lead_id"]
+        wait_for_person(lead, "contact")
+        links = "\n".join(f"  {p['outlet']}: {p['url']}" for p in readable_pages(lead))
+        answer = interrupt({"kind": "contact", "title": f"Find a business contact for {st['person']}",
+                            "text": f"No page gives one clear business address for {st['person']}. Look for one they publish "
+                                    f"themselves for work.\n\nPages that were read:\n{links}"})
+        if not answer["approved"]:
+            with pool.connection() as conn:
+                note(conn, lead, "contact", "no", f"by {answer['by']}")
+            return {"outcome": f"declined at contact by {answer['by']}"}
+        address, url = str(answer.get("address", "")).lower(), str(answer.get("url", ""))
+        if not outreach.is_email(address) or not url.startswith("https://"):
+            return {}                                              # not usable, so ask again
+        return save_contact(st, address, url, f"given by {answer['by']}, who saw it published for business")
+
+    def gather_facts(st: State):
+        lead = st["lead_id"]
+        try:
+            known = outreach.facts(ai, lead, st["case"]["title"], readable_pages(lead))
+        except NoAnswer as e:
+            return hold(st, "facts", str(e))
+        if len(known) < 2:
+            return hold(st, "facts", "too few facts could be proved to write from")
+        with pool.connection() as conn:
+            conn.execute("UPDATE leads SET facts = %s WHERE id = %s", (Jsonb(known), lead))
+            note(conn, lead, "facts", "proved", f"{len(known)} quotes found on the pages")
+        return {}
+
+    def known_facts(conn, lead: int) -> list[dict]:
+        return conn.execute("SELECT facts FROM leads WHERE id = %s", (lead,)).fetchone()["facts"]
+
+    def write_idea(st: State):
+        """The one paid creative call. It is a step of its own, so a later crash never pays for it twice."""
+        lead = st["lead_id"]
+        with pool.connection() as conn:
+            b, known = brand_row(conn, st["best_brand"]), known_facts(conn, lead)
+        try:
+            idea = outreach.write(writer, lead, st["person"], known, b, st.get("problems") or [], st.get("asks") or "")
+        except NoAnswer as e:
+            return hold(st, "write", str(e))
+        return {"idea": idea.model_dump(), "tries": st.get("tries", 0) + 1}
+
+    def check_idea(st: State):
+        """Code rules are final. A reader's concerns earn one rewrite, and then the approver sees them."""
+        lead, idea = st["lead_id"], outreach.Idea(**st["idea"])
+        with pool.connection() as conn:
+            b, known = brand_row(conn, st["best_brand"]), known_facts(conn, lead)
+        broken = outreach.broken_rules(idea, st["person"], b)
+        concerns, unchecked = [], []
+        if not broken:                                             # no point paying to review an idea that must change
+            try:
+                concerns = outreach.review(ai, lead, st["person"], known, idea)
+            except NoAnswer as e:                                  # not the idea's fault, so no rewrite is paid for
+                unchecked = [f"the second check gave no answer: {e}"]
+        if (broken or concerns) and st["tries"] < 2:
+            with pool.connection() as conn:
+                note(conn, lead, "check", "rewrite", "; ".join(broken + concerns)[:300])
+            return {"problems": broken + concerns}
+        if broken:
+            return hold(st, "check", f"two ideas broke the rules: {'; '.join(broken)}"[:300])
+        concerns += unchecked
+        subject, body = outreach.letter(b, idea)
+        with pool.connection() as conn:
+            to = conn.execute("SELECT address FROM contacts WHERE lead_id = %s", (lead,)).fetchone()["address"]
+            conn.execute("INSERT INTO concepts VALUES (%s,%s,%s) ON CONFLICT (lead_id, brand_id) DO UPDATE SET body = excluded.body",
+                         (lead, b["id"], Jsonb(outreach.concept(idea))))
+            conn.execute("INSERT INTO messages (lead_id, kind, recipient, subject, body, content_hash) "
+                         "VALUES (%s,'outreach',%s,%s,%s,%s) ON CONFLICT (lead_id, kind) DO UPDATE SET subject = excluded.subject, "
+                         "body = excluded.body, content_hash = excluded.content_hash WHERE messages.sent_at IS NULL",
+                         (lead, to, subject, body, s.content_hash(to, subject, body)))
+            note(conn, lead, "draft", "written", f"concept and message for {b['id']}, attempt {st['tries']}"
+                 + (f". For the approver: {'; '.join(concerns)}"[:250] if concerns else ""))
+        return {"problems": concerns, "asks": "", "tries": 0}
 
     def find_contact(st: State):
         lead, c, country = st["lead_id"], st["case"]["contact"], st["moment"]["country"]
@@ -250,14 +365,18 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
                          "VALUES (%s,'outreach',%s,%s,%s,%s) ON CONFLICT (lead_id, kind) DO NOTHING",
                          (lead, case["contact"]["address"], subject, body,
                           s.content_hash(case["contact"]["address"], subject, body)))
-            stub_call(conn, lead, "concept", "claude-opus-5-6")
-            stub_call(conn, lead, "draft", "claude-opus-5-6")
+            stub_call(conn, lead, "write", "gemini-4-carbon")
             note(conn, lead, "draft", "written", f"concept and message for {b['id']}")
 
     def ask(kind: str, st: State, title: str, text: str, digest: str) -> dict:
         """Pause until a person answers. The approval covers this exact text and nothing else."""
+        wait_for_person(st["lead_id"], kind)
         answer = interrupt({"kind": kind, "title": title, "text": text})
         with pool.connection() as conn:
+            conn.execute("UPDATE leads SET waiting_for = NULL WHERE id = %s", (st["lead_id"],))
+            if answer.get("change"):
+                note(conn, st["lead_id"], f"approve {kind}", "asked for a change", f"by {answer['by']}: {answer['change'][:250]}")
+                return {"asks": answer["change"], "problems": []}
             conn.execute("INSERT INTO approvals (lead_id, kind, content_hash, approved, approver) "
                          "VALUES (%s,%s,%s,%s,%s) ON CONFLICT (lead_id, kind) DO NOTHING",
                          (st["lead_id"], kind, digest, bool(answer["approved"]), answer["by"]))
@@ -267,7 +386,12 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     def approve_outreach(st: State):
         with pool.connection() as conn:
             m = conn.execute("SELECT * FROM messages WHERE lead_id = %s AND kind = 'outreach'", (st["lead_id"],)).fetchone()
-        return ask("outreach", st, f"Send to {m['recipient']}?", f"{m['subject']}\n\n{m['body']}", m["content_hash"])
+            text = f"{m['subject']}\n\n{m['body']}"
+            if st["case"].get("live"):
+                idea = conn.execute("SELECT body FROM concepts WHERE lead_id = %s AND brand_id = %s",
+                                    (st["lead_id"], st["best_brand"])).fetchone()["body"]
+                text = outreach.for_approval(idea, text, known_facts(conn, st["lead_id"]), st.get("problems") or [])
+        return ask("outreach", st, f"Send to {outreach.mask(m['recipient'])}?", text, m["content_hash"])
 
     def send(st: State):
         """Marks the message sent and writes the outbox row in one transaction, so it can only happen once."""
@@ -279,11 +403,13 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
                 (st["lead_id"],)).fetchone()
             if sent:
                 conn.execute("INSERT INTO outbox (message_id) VALUES (%s)", (sent["id"],))
-                note(conn, st["lead_id"], "send", "written to local outbox", "nothing left the system")
-                return {}
-            done = conn.execute("SELECT 1 FROM messages WHERE lead_id = %s AND kind = 'outreach' "
-                                "AND sent_at IS NOT NULL", (st["lead_id"],)).fetchone()
-        return {} if done else {"outcome": "stopped at send: approval does not match the message"}
+                note(conn, st["lead_id"], "send", "put in the test inbox", "nothing left the system")
+            done = sent or conn.execute("SELECT 1 FROM messages WHERE lead_id = %s AND kind = 'outreach' "
+                                        "AND sent_at IS NOT NULL", (st["lead_id"],)).fetchone()
+        if not done:
+            return {"outcome": "stopped at send: approval does not match the message"}
+        # A real person can't opt in to a test, so a live lead ends here until step 5 gives it a pretend reply.
+        return {"outcome": "in the test inbox: step 5 is not built yet"} if st["case"].get("live") else {}
 
     def opt_in(st: State):
         with pool.connection() as conn:
@@ -345,15 +471,17 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
 
     def finish(st: State):
         with pool.connection() as conn:
-            conn.execute("UPDATE leads SET outcome = %s, updated_at = now() WHERE id = %s", (st["outcome"], st["lead_id"]))
+            conn.execute("UPDATE leads SET outcome = %s, waiting_for = NULL, updated_at = now() WHERE id = %s",
+                         (st["outcome"], st["lead_id"]))
+            conn.execute("NOTIFY scored")
 
     def go(nxt: str):
         return lambda st: "finish" if st.get("outcome") else nxt
 
     g = StateGraph(State)
     for fn in (listen, cluster_and_score, take_story, screen, match_brand, pick_brand, identify, request_pages,
-               wait_for_pages, find_people, find_contact, write_drafts, approve_outreach, send, opt_in, collect_offer, choose,
-               approve_contract, sign, finish):
+               wait_for_pages, find_people, look_for_contact, ask_contact, gather_facts, write_idea, check_idea, find_contact,
+               write_drafts, approve_outreach, send, opt_in, collect_offer, choose, approve_contract, sign, finish):
         g.add_node(fn.__name__, fn)
     g.add_conditional_edges(START, lambda st: "take_story" if st["case"].get("live") else "listen", ["take_story", "listen"])
     g.add_edge("take_story", "screen")
@@ -366,11 +494,23 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
         ["identify", "request_pages", "finish"])
     g.add_edge("request_pages", "wait_for_pages")
     g.add_edge("wait_for_pages", "find_people")
-    g.add_conditional_edges("find_people", go("finish"), ["finish"])      # live leads stop here until step 4
+    g.add_conditional_edges("find_people", go("look_for_contact"), ["look_for_contact", "finish"])
+
+    def once_reachable(st: State) -> str:
+        return "finish" if st.get("outcome") else "gather_facts" if st.get("reachable") else "ask_contact"
+    g.add_conditional_edges("look_for_contact", once_reachable, ["gather_facts", "ask_contact", "finish"])
+    g.add_conditional_edges("ask_contact", once_reachable, ["gather_facts", "ask_contact", "finish"])
+    g.add_conditional_edges("gather_facts", go("write_idea"), ["write_idea", "finish"])
+    g.add_conditional_edges("write_idea", go("check_idea"), ["check_idea", "finish"])
+    g.add_conditional_edges(                                       # tries goes back to 0 once a draft is saved
+        "check_idea", lambda st: "finish" if st.get("outcome") else "write_idea" if st["tries"] else "approve_outreach",
+        ["write_idea", "approve_outreach", "finish"])
     g.add_edge("identify", "find_contact")
     g.add_conditional_edges("find_contact", go("write_drafts"), ["write_drafts", "finish"])
     g.add_edge("write_drafts", "approve_outreach")
-    g.add_conditional_edges("approve_outreach", go("send"), ["send", "finish"])
+    g.add_conditional_edges(
+        "approve_outreach", lambda st: "finish" if st.get("outcome") else "write_idea" if st.get("asks") else "send",
+        ["write_idea", "send", "finish"])
     g.add_conditional_edges("send", go("opt_in"), ["opt_in", "finish"])
     g.add_conditional_edges("opt_in", each_bidder, ["collect_offer"])
     g.add_edge("collect_offer", "choose")

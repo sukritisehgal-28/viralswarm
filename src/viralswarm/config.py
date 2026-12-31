@@ -23,12 +23,14 @@ class Settings(BaseSettings):
     score_every_s: int = 300
 
     # Spending caps for model calls, checked before every call.
-    lead_cap_usd: float = 0.10
+    lead_cap_usd: float = 0.50           # room for one Gemini idea and one rewrite; most leads use far less
     day_cap_usd: float = 1.00
     max_new_leads: int = 5               # at most this many new stories per run
+    writer_thinking: str = "medium"      # low, medium or high. More thinking costs more
 
     # Set on GCP only. The two jobs are started by full name; the two logins get limited access.
-    claude_ready: bool = False           # true once a Claude key has been stored
+    claude_ready: bool = False           # true once a Claude key has been stored: the checks
+    gemini_ready: bool = False           # true once a Gemini key has been stored: the writer
     pipeline_job: str = ""
     pages_job: str = ""
     dashboard_login: str = ""
