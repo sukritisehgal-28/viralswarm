@@ -8,9 +8,9 @@ tf() {
   GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token --account "$ACCOUNT")" \
     terraform -chdir=infra "$@" -var "project_id=$PROJECT" -var "region=$REGION"
 }
-# Tells Terraform which model keys are stored. Both settings go in every apply, or one would switch the other off.
+# Tells Terraform which keys are stored. All settings go in every apply, or one would switch the others off.
 has_key() { [ -n "$(gc secrets versions list "swarm-$1-key" --filter state=ENABLED --limit 1 --format 'value(name)' 2>/dev/null)" ] && echo true || echo false; }
-keys() { echo "-var claude_ready=$(has_key anthropic) -var gemini_ready=$(has_key gemini)"; }
+keys() { echo "-var claude_ready=$(has_key anthropic) -var gemini_ready=$(has_key gemini) -var hubspot_ready=$(has_key hubspot)"; }
 # Starts a Cloud Run job, waits for it and prints what it said:  run_job NAME [settings for this run]
 run_job() {
   job="$1"; shift

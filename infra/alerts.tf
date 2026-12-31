@@ -108,9 +108,9 @@ resource "google_monitoring_alert_policy" "warehouse" {
     }
   }
   conditions {
-    display_name = "The daily run failed"
+    display_name = "The daily run or the HubSpot sync failed"
     condition_threshold {
-      filter          = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"swarm-warehouse\" AND metric.type=\"run.googleapis.com/job/completed_execution_count\" AND metric.labels.result=\"failed\""
+      filter          = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=one_of(\"swarm-warehouse\", \"swarm-crm\") AND metric.type=\"run.googleapis.com/job/completed_execution_count\" AND metric.labels.result=\"failed\""
       comparison      = "COMPARISON_GT"
       threshold_value = 0
       duration        = "0s"
@@ -122,7 +122,7 @@ resource "google_monitoring_alert_policy" "warehouse" {
   }
   documentation {
     subject = "Swarm: the warehouse has a problem"
-    content = "Either BigQuery refused an event (it waits in the subscription `swarm-events-refused`, with the reason) or a test failed in the daily dbt run (see the job `swarm-warehouse`)."
+    content = "Either BigQuery refused an event (it waits in the subscription `swarm-events-refused`, with the reason) or a test failed in the daily dbt run (see the job `swarm-warehouse`), or HubSpot could not be updated (see the job `swarm-crm`)."
   }
   depends_on = [time_sleep.apis_ready]
 }

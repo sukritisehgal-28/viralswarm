@@ -27,6 +27,11 @@ variable "gemini_ready" {
   type        = bool
   default     = false
 }
+variable "hubspot_ready" {
+  description = "True once a HubSpot key has been stored with scripts/key.sh. Until then, nothing goes to HubSpot."
+  type        = bool
+  default     = false
+}
 
 provider "google" {
   project = var.project_id
@@ -36,10 +41,11 @@ provider "google" {
 locals {
   db_socket = "/cloudsql/${google_sql_database_instance.db.connection_name}"
   live      = var.image == "" ? 0 : 1
+  crm       = local.live == 1 && var.hubspot_ready ? 1 : 0
   jobs      = "projects/${var.project_id}/locations/${var.region}/jobs"
   # Logins without a password: the container proves who it is with a pass that Google renews every hour.
-  limited = { for k, a in { web = google_service_account.web, pages = google_service_account.pages, deal = google_service_account.deal } :
-  k => trimsuffix(a.email, ".gserviceaccount.com") }
+  limited = { for k, a in { web = google_service_account.web, pages = google_service_account.pages, deal = google_service_account.deal,
+  crm = google_service_account.crm } : k => trimsuffix(a.email, ".gserviceaccount.com") }
   limited_url = { for k, login in local.limited :
   k => "postgresql://${urlencode(login)}@/${google_sql_database.swarm.name}?host=${local.db_socket}" }
   env = {
@@ -136,20 +142,35 @@ resource "google_project_iam_member" "deal_sql" {
   member  = google_service_account.deal.member
 }
 
+# The container that talks to HubSpot. It is the only one with that key, and its login can read one list of changes.
+resource "google_service_account" "crm" {
+  account_id   = "swarm-crm"
+  display_name = "Swarm HubSpot sync"
+  depends_on   = [time_sleep.apis_ready]
+}
+
+resource "google_project_iam_member" "crm_sql" {
+  project = var.project_id
+  role    = "roles/cloudsql.client"
+  member  = google_service_account.crm.member
+}
+
 resource "google_project_iam_member" "limited_login" {
   for_each = {
     web   = google_service_account.web.member
     pages = google_service_account.pages.member
     deal  = google_service_account.deal.member
+    crm   = google_service_account.crm.member
   }
   project = var.project_id
   role    = "roles/cloudsql.instanceUser"
   member  = each.value
 }
 
-# The listener may start the pipeline, and the pipeline may start page readers. Nothing else can be started.
+# The listener may start the pipeline and the HubSpot sync, and the pipeline may start page readers. Nothing else can be started.
 resource "google_cloud_run_v2_job_iam_member" "app_starts" {
-  for_each = local.live == 0 ? {} : { pipeline = google_cloud_run_v2_job.pipeline[0].name, pages = google_cloud_run_v2_job.pages[0].name }
+  for_each = local.live == 0 ? {} : merge({ pipeline = google_cloud_run_v2_job.pipeline[0].name, pages = google_cloud_run_v2_job.pages[0].name },
+  local.crm == 1 ? { crm = google_cloud_run_v2_job.crm[0].name } : {})
   name     = each.value
   location = var.region
   role     = "roles/run.jobsExecutorWithOverrides"
@@ -220,7 +241,7 @@ resource "google_sql_user" "swarm" {
   deletion_policy = "ABANDON"
 }
 
-# These start with no rights at all. The listener adds each to its small group (migrations 003 and 005).
+# These start with no rights at all. The listener adds each to its small group (migrations 003, 005 and 007).
 resource "google_sql_user" "limited" {
   for_each        = local.limited
   name            = each.value
@@ -232,7 +253,7 @@ resource "google_sql_user" "limited" {
 # ---------- Secrets ----------
 
 resource "google_secret_manager_secret" "s" {
-  for_each  = toset(["database-url", "author-salt", "anthropic-key", "gemini-key"]) # you fill in the last two
+  for_each  = toset(["database-url", "author-salt", "anthropic-key", "gemini-key", "hubspot-key"]) # you fill in the last three
   secret_id = "swarm-${each.key}"
   replication {
     auto {}
@@ -250,8 +271,14 @@ resource "google_secret_manager_secret_version" "author_salt" {
   secret_data = random_password.salt.result
 }
 
+resource "google_secret_manager_secret_iam_member" "crm" {
+  secret_id = google_secret_manager_secret.s["hubspot-key"].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.crm.member
+}
+
 resource "google_secret_manager_secret_iam_member" "app" {
-  for_each  = google_secret_manager_secret.s
+  for_each  = { for k, v in google_secret_manager_secret.s : k => v if k != "hubspot-key" }
   secret_id = each.value.id
   role      = "roles/secretmanager.secretAccessor"
   member    = google_service_account.app.member
@@ -296,6 +323,8 @@ resource "google_cloud_run_v2_worker_pool" "listener" {
           DASHBOARD_LOGIN = google_sql_user.limited["web"].name
           FETCHER_LOGIN   = google_sql_user.limited["pages"].name
           DEAL_LOGIN      = google_sql_user.limited["deal"].name
+          CRM_LOGIN       = google_sql_user.limited["crm"].name
+          CRM_JOB         = local.crm == 1 ? "${local.jobs}/swarm-crm" : ""
         }
         content {
           name  = env.key
@@ -395,6 +424,52 @@ resource "google_cloud_run_v2_job" "pages" {
     }
   }
   depends_on = [google_project_iam_member.pages_sql, google_project_iam_member.limited_login, google_sql_user.limited]
+}
+
+# ---------- HubSpot: a short-lived container that starts when a company or a deal has changed ----------
+
+resource "google_cloud_run_v2_job" "crm" {
+  count               = local.crm # a job can't start with an empty secret, so it exists only once the key does
+  name                = "swarm-crm"
+  location            = var.region
+  deletion_protection = false
+  template {
+    template {
+      service_account = google_service_account.crm.email
+      timeout         = "300s"
+      max_retries     = 0 # the listener tries again by itself
+      volumes {
+        name = "cloudsql"
+        cloud_sql_instance { instances = [google_sql_database_instance.db.connection_name] }
+      }
+      containers {
+        image = var.image
+        args  = ["swarm", "crm"]
+        resources { limits = { cpu = "1", memory = "512Mi" } }
+        env {
+          name  = "DATABASE_URL"
+          value = local.limited_url["crm"]
+        }
+        env {
+          name = "HUBSPOT_KEY"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.s["hubspot-key"].secret_id
+              version = "latest"
+            }
+          }
+        }
+        volume_mounts {
+          name       = "cloudsql"
+          mount_path = "/cloudsql"
+        }
+      }
+    }
+  }
+  depends_on = [
+    google_project_iam_member.crm_sql, google_project_iam_member.limited_login, google_sql_user.limited,
+    google_secret_manager_secret_iam_member.crm,
+  ]
 }
 
 # ---------- The dashboard: private, and switched off when nobody is looking ----------
