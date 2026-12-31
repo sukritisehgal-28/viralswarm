@@ -13,7 +13,7 @@ from langgraph.types import Command
 from rich.console import Console
 from rich.table import Table
 
-from . import alerts, brandside, crm, deals, evals, events, leads, live, outreach, pipeline
+from . import alerts, brandside, costs, crm, deals, evals, events, leads, live, outreach, pipeline
 from . import replay as replays
 from .config import WebSettings, settings
 from .db import address, grant_logins, make_pool, migrate
@@ -312,6 +312,30 @@ def crm_cmd():
     out.print(", ".join(f"{n} {what}" for what, n in done.items()))
     if done["refused"]:
         raise typer.Exit(1)
+
+
+@app.command("costs")
+def costs_cmd():
+    """What the models cost, next to what the same job would cost if a model did the sorting."""
+    with make_pool(settings().database_url, size=1) as pool:
+        try:
+            seen, ways, lead, billed = costs.compare(pool)
+        except ValueError as e:
+            out.print(str(e))
+            return
+    out.print(f"Counted over {seen['days']:.1f} days, per day: {seen['received']:,.0f} posts and articles came in, {seen['kept']:,.0f} were kept, "
+              f"{seen['stories']:,.1f} stories were grouped, {seen['passed']:.1f} passed the gate.", markup=False)
+    t = Table("Way to find a story", "Model", "Calls a day", "Tokens a day", "Cost a day", "Basis", title="Finding the stories")
+    for w in ways:
+        t.add_row(w.name, w.model, f"{w.calls:,.0f}", f"{w.tokens:,.0f}", f"${w.usd:,.4f}" if w.usd < 1 else f"${w.usd:,.2f}", w.basis)
+    out.print(t)
+    t = Table("Step", "Model", "Calls", "Tokens in", "Tokens out", "Cost", "Basis", title="One lead, all the way to a message")
+    for c in lead:
+        t.add_row(c.step, c.model, f"{c.times:.1f}", f"{c.tokens_in:,.0f}", f"{c.tokens_out:,.0f}", f"${c.usd:.5f}", c.basis)
+    t.add_row("in all", "", f"{sum(c.times for c in lead):.1f}", "", "", f"${sum(c.usd for c in lead):.5f}", "")
+    out.print(t)
+    out.print(f"Billed so far: {billed['calls']:,} calls, {billed['tokens']:,} tokens, ${billed['usd']:.4f}." if billed["calls"]
+              else "Billed so far: nothing. No model has been called yet, so every token count above is an estimate.", markup=False)
 
 
 @app.command()
