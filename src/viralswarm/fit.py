@@ -28,5 +28,13 @@ def vectors(texts: list[str]) -> np.ndarray:
 
 def closeness(text: str, brands: list[dict]) -> dict[str, float]:
     """For each brand, the best match between the moment and one line of the brand's profile (0 to 1)."""
-    moment = vectors([text])[0]
-    return {b["id"]: round(max(0.0, float((vectors(b["about"]) @ moment).max())), 2) for b in brands}
+    return {k: v[0] for k, v in closest(text, brands).items()}
+
+
+def closest(text: str, brands: list[dict]) -> dict[str, tuple[float, str]]:
+    """The same, with the line that matched. That line tells a company why it was picked, without a model writing it."""
+    moment, best = vectors([text])[0], {}
+    for b in brands:
+        near = vectors(b["about"]) @ moment
+        best[b["id"]] = (round(max(0.0, float(near.max())), 2), b["about"][int(near.argmax())])
+    return best

@@ -13,10 +13,10 @@ from langgraph.types import Command
 from rich.console import Console
 from rich.table import Table
 
-from . import alerts, deals, evals, events, leads, live, outreach, pipeline
+from . import alerts, brandside, crm, deals, evals, events, leads, live, outreach, pipeline
 from . import replay as replays
-from .config import settings
-from .db import grant_logins, make_pool, migrate
+from .config import WebSettings, settings
+from .db import address, grant_logins, make_pool, migrate
 from .listeners import Chore
 from .listeners import listen as run_listeners
 from .llm import Claude, Gemini
@@ -54,7 +54,8 @@ def thread(lead: int) -> dict:
 
 def print_links(pool, cfg, lead: int) -> bool:
     with pool.connection() as conn:
-        rows = conn.execute("SELECT p.party, b.name FROM deal_passes p LEFT JOIN brands b ON b.id = p.party WHERE p.lead_id = %s "
+        rows = conn.execute("SELECT p.party, coalesce(b.name, r.name) AS name FROM deal_passes p LEFT JOIN brands b ON b.id = p.party "
+                            "LEFT JOIN prospects r ON r.id = p.party WHERE p.lead_id = %s "
                             "ORDER BY p.party <> 'person', p.party", (lead,)).fetchall()
     for r in rows:
         out.print(f"  {r['name'] or 'The creator'}: {deals.link(cfg, lead, r['party'])}", markup=False, soft_wrap=True)
@@ -108,7 +109,7 @@ def run(case: str, auto: bool = typer.Option(False, help="Approve, and play the 
         if auto:
             yes = Command(resume={"approved": True, "by": "auto (demo)"})
             graph.invoke(yes, thread(lead))
-            deals.play(pool, graph, cfg, lead, facts["simulated_person"]["min_price_cents"])
+            deals.play(pool, graph, cfg, lead, facts["simulated_person"]["min_price_cents"], companies=True)
             if graph.get_state(thread(lead)).next:
                 graph.invoke(yes, thread(lead))
         report(graph, lead, pool)
@@ -186,8 +187,39 @@ def inbox(count: int = 5):
 
 
 @app.command()
+def companies(lead: int):
+    """The messages to companies that have not signed up, about one moment. Read them before you decide."""
+    cfg = settings()
+    with make_pool(cfg.database_url) as pool, pool.connection() as conn:
+        rows = conn.execute("SELECT p.*, r.name, r.address FROM pitches p JOIN prospects r ON r.id = p.prospect_id WHERE p.lead_id = %s "
+                            "ORDER BY p.fit DESC, p.id", (lead,)).fetchall()
+    for r in rows:
+        link = deals.link(cfg, lead, r["prospect_id"]) if r["sent_at"] else PRIVATE_LINK
+        out.rule(f"{r['name']}: {r['status'].replace('_', ' ')}, fit {r['fit']}")
+        if r["body"]:
+            out.print(f"To: {outreach.mask(r['address'])}\nSubject: {r['subject']}\n\n{r['body'].replace(PRIVATE_LINK, link)}\n\n"
+                      f"REMINDER, after {brandside.REMIND_HOURS} hours without an answer\n{r['reminder'].split(PRIVATE_LINK)[0].strip()} ...",
+                      markup=False, soft_wrap=True)
+    out.print(f"{len(rows)} companies." + (f" Answer with: tell-companies {lead} --by NAME, or add --no"
+                                           if any(r["status"] == "draft" for r in rows) else ""), markup=False)
+
+
+@app.command("tell-companies")
+def tell_companies(lead: int, by: str = BY, no: bool = typer.Option(False, "--no", help="Refuse them. Nothing is sent.")):
+    """Approve these messages, and one reminder each, exactly as `companies` shows them. They go to the test inbox."""
+    cfg = settings()
+    with make_pool(cfg.database_url) as pool:
+        halted(pool)
+        with pool.connection() as conn:
+            n = brandside.decide(conn, lead, by, not no)
+        if n and not no:
+            brandside.work(pool, cfg)
+    out.print(f"{n} messages {'refused' if no else 'approved'}." if n else f"Lead {lead} has no messages that wait for an answer.")
+
+
+@app.command()
 def links(lead: int):
-    """The private links of one deal. In a real launch only their owners would have them."""
+    """The private links of one deal, for its creator, brands and companies. In a real launch only their owners would have them."""
     cfg = settings()
     with make_pool(cfg.database_url) as pool:
         if not print_links(pool, cfg, lead):
@@ -267,6 +299,21 @@ def send_events(hours: int = typer.Option(24, min=1, help="How far back to go.")
         out.print(f"{events.send_again(pool, hours):,} events will be sent again.")
 
 
+@app.command("crm")
+def crm_cmd():
+    """Bring HubSpot up to date: companies, deals and their stages. The listener starts this when something changed."""
+    need_keys("hubspot")
+    with make_pool(address(WebSettings().database_url), size=2) as pool:
+        try:
+            done = crm.sync(pool, crm.HubSpot(os.environ["HUBSPOT_KEY"]))
+        except crm.Refused as e:
+            out.print(str(e), markup=False)
+            raise typer.Exit(1) from None
+    out.print(", ".join(f"{n} {what}" for what, n in done.items()))
+    if done["refused"]:
+        raise typer.Exit(1)
+
+
 @app.command()
 def resume(lead: int):
     """Carry on after a crash, from the last saved step."""
@@ -322,9 +369,9 @@ def show(lead: int):
 def need_keys(*names: str) -> None:
     """Live leads need both: Claude checks and Gemini writes."""
     missing = [n for n in names or ("claude", "gemini")
-               if not os.environ.get({"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}[n])]
+               if not os.environ.get({"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY", "hubspot": "HUBSPOT_KEY"}[n])]
     for n in missing:
-        out.print(f"There is no {n.title()} key yet. Store one with: scripts/key.sh {n}")
+        out.print(f"There is no {n.title().replace('spot', 'Spot')} key yet. Store one with: scripts/key.sh {n}")
     if missing:
         raise typer.Exit(1)
 
@@ -414,15 +461,18 @@ def listen():
     logging.getLogger("httpx").setLevel(logging.WARNING)
     cfg = settings()
     migrate(cfg.database_url)
-    grant_logins(cfg.database_url, cfg.dashboard_login, cfg.fetcher_login, cfg.deal_login)
+    grant_logins(cfg.database_url, cfg.dashboard_login, cfg.fetcher_login, cfg.deal_login, cfg.crm_login)
     # The key that reads messages lives in the pipeline's container only, so the desk starts one when a message comes in.
     reader = (lambda: leads.start_job(cfg.pipeline_job, ["swarm", "read-messages"])) if cfg.claude_ready and cfg.pipeline_job else None
     with make_pool(cfg.database_url, size=2) as pool, make_pool(cfg.database_url, size=1) as spare:
         chores = [Chore("the deal desk", 2, deals.Keeper(pool, cfg, open_graph, reader).look),
+                  Chore("telling companies", 5, lambda: brandside.work(spare, cfg)),
                   Chore("the watch", 60, lambda: alerts.look(spare, cfg))]
         if cfg.events_topic:
             publish = events.to_pubsub(cfg.events_topic)
             chores.append(Chore("sending events", 5, lambda: events.send(spare, publish)))
+        if cfg.crm_job:
+            chores.append(Chore("HubSpot", 60, crm.Starter(spare, lambda: leads.start_job(cfg.crm_job, ["swarm", "crm"])).look))
         asyncio.run(run_listeners(cfg, chores))
 
 

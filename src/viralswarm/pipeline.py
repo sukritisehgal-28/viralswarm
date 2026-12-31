@@ -17,7 +17,7 @@ from langgraph.types import Send, interrupt
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import deals, fit, judge, outreach
+from . import brandside, deals, fit, judge, outreach
 from . import stages as s
 from .config import Settings
 from .deals import note
@@ -54,6 +54,11 @@ def seed_brands(pool: ConnectionPool) -> None:
             conn.execute(
                 "INSERT INTO brands VALUES (%s, %s, %s) ON CONFLICT (id) DO UPDATE "
                 "SET name = excluded.name, profile = excluded.profile", (b["id"], b["name"], Jsonb(b)))
+        for c in load("prospects"):                                # one that has joined or left is never put back
+            conn.execute(
+                "INSERT INTO prospects (id, name, profile, address) VALUES (%s,%s,%s,%s) ON CONFLICT (id) DO UPDATE "
+                "SET name = excluded.name, profile = excluded.profile, address = excluded.address WHERE prospects.status = 'new'",
+                (c["id"], c["name"], Jsonb(c), c["contact"]["address"]))
 
 
 def new_lead(pool: ConnectionPool, case_id: str, speed: int = 1) -> int:
@@ -458,6 +463,17 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
             conn.execute("UPDATE deals SET stage = 'offers' WHERE lead_id = %s AND stage = 'joined'", (st["lead_id"],))
             deals.wait(conn, st["lead_id"], "offers")
 
+    def tell_companies(st: State):
+        """The creator has said yes, so more companies may hear that somebody is open to offers. You approve the texts."""
+        case, moment, companies = st["case"], st["moment"], load("prospects")
+        if case.get("live"):
+            fits = {k: (n, f"you care about {why}") for k, (n, why) in fit.closest(". ".join(headlines(case)), companies).items()}
+        else:
+            shared = {c["id"]: brandside.listed(sorted(set(moment["tags"]) & set(c["interests"]))) for c in companies}
+            fits = {c["id"]: (s.shared_interests(moment, c), f"you both have {shared[c['id']]} in common") for c in companies}
+        with pool.connection() as conn:
+            brandside.draft(conn, cfg, st["lead_id"], moment, fits, cfg.min_closeness if case.get("live") else cfg.min_fit)
+
     def open_offers(st: State):
         """All offers are opened together. The private minimum is applied here and told to nobody."""
         lead = st["lead_id"]
@@ -529,7 +545,7 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     g = StateGraph(State)
     for fn in (listen, cluster_and_score, take_story, screen, match_brand, pick_brand, identify, request_pages,
                wait_for_pages, find_people, look_for_contact, ask_contact, gather_facts, write_idea, check_idea, find_contact,
-               write_drafts, approve_outreach, send, invite, wait_for_deal, collect_offer, start_window, open_offers,
+               write_drafts, approve_outreach, send, invite, wait_for_deal, collect_offer, start_window, tell_companies, open_offers,
                draft_contract, approve_contract, sign, finish):
         g.add_node(fn.__name__, fn)
     g.add_conditional_edges(START, lambda st: "take_story" if st["case"].get("live") else "listen", ["take_story", "listen"])
@@ -565,7 +581,8 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     g.add_conditional_edges("wait_for_deal", carry_on, ["collect_offer", "open_offers", "draft_contract", "approve_contract",
                                                         "wait_for_deal", "finish"])
     g.add_edge("collect_offer", "start_window")
-    g.add_edge("start_window", "wait_for_deal")
+    g.add_edge("start_window", "tell_companies")
+    g.add_edge("tell_companies", "wait_for_deal")
     g.add_conditional_edges("open_offers", go("wait_for_deal"), ["wait_for_deal", "finish"])
     g.add_edge("draft_contract", "wait_for_deal")
     g.add_conditional_edges("approve_contract", go("sign"), ["sign", "finish"])

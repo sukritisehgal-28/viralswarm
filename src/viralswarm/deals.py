@@ -19,7 +19,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
-from . import leads
+from . import brandside, leads
 from .config import Settings
 from .judge import plain
 from .listeners import hash_id
@@ -220,18 +220,22 @@ DEAL = ("SELECT d.*, l.due_at, l.late_at, l.waiting_for, l.outcome, l.simulated 
         "WHERE d.lead_id = %s FOR UPDATE")
 
 
-def handle(conn, move: int) -> None:
+def handle(conn, cfg: Settings, move: int) -> None:
     """One press of a button, in one transaction, so a crash can neither lose it nor do it twice."""
     m = conn.execute("SELECT * FROM deal_moves WHERE id = %s AND handled_at IS NULL FOR UPDATE", (move,)).fetchone()
     if not m:
         return
     d = conn.execute(DEAL, (m["lead_id"],)).fetchone()
-    if d["outcome"] or d["stage"] in ("signed", "closed"):
+    if m["kind"] == "never":
+        said = brandside.company_move(conn, cfg, d, m["party"], "never", {})
+    elif d["outcome"] or d["stage"] in ("signed", "closed"):
         said = "This deal is over."
     elif d["due_at"] and m["at"] > d["due_at"]:
         said = "The deadline has passed."
     elif m["party"] == "person":
         said = creator_move(conn, d, m["kind"], m["data"])
+    elif m["kind"] in ("bid", "not_now"):
+        said = brandside.company_move(conn, cfg, d, m["party"], m["kind"], m["data"])
     else:
         said = brand_move(conn, d, m["party"], m["kind"], m["data"])
     conn.execute("UPDATE deal_moves SET handled_at = now(), answer = %s WHERE id = %s", (said, move))
@@ -250,6 +254,7 @@ def forget(pool: ConnectionPool, saver: Any, cfg: Settings, lead: int) -> None:
         for table in ("messages", "approvals", "concepts", "contracts", "contacts", "page_jobs", "deal_moves"):
             conn.execute(f"DELETE FROM {table} WHERE lead_id = %s", (lead,))
         conn.execute("UPDATE offers SET terms = terms - 'idea' WHERE lead_id = %s", (lead,))
+        conn.execute("UPDATE pitches SET why = '', subject = '', body = '', reminder = '' WHERE lead_id = %s", (lead,))
         conn.execute("UPDATE audit_log SET detail = '' WHERE lead_id = %s", (lead,))
         conn.execute("UPDATE clusters SET title = '(removed)' WHERE id = %s", (about["cluster_id"],))
         conn.execute("UPDATE deals SET stage = 'closed', closed_why = 'left', min_price_cents = NULL WHERE lead_id = %s", (lead,))
@@ -317,7 +322,8 @@ def step(pool: ConnectionPool, graph, cfg: Settings, lead: int, patient: bool = 
             with pool.connection() as conn:
                 halted = is_stopped(conn)
                 m = conn.execute("SELECT id, kind FROM deal_moves WHERE lead_id = %s AND handled_at IS NULL AND kind <> 'message' "
-                                 "AND (kind = 'leave' OR NOT %s) ORDER BY kind = 'leave' DESC, id LIMIT 1", (lead, halted)).fetchone()
+                                 "AND (kind IN ('leave', 'never') OR NOT %s) ORDER BY kind = 'leave' DESC, id LIMIT 1",
+                                 (lead, halted)).fetchone()
             if not m:
                 break
             if m["kind"] == "leave":
@@ -325,7 +331,7 @@ def step(pool: ConnectionPool, graph, cfg: Settings, lead: int, patient: bool = 
                 return
             try:
                 with pool.connection() as conn:
-                    handle(conn, m["id"])
+                    handle(conn, cfg, m["id"])
             except (ValueError, TypeError, KeyError):              # not a database problem, so trying again won't help
                 log.exception("move %s could not be handled", m["id"])
                 with pool.connection() as conn:
@@ -361,7 +367,7 @@ class Keeper:
                 log.exception("could not start the container that reads messages")
         with self.pool.connection() as conn:
             todo = [r["id"] for r in conn.execute(
-                "SELECT DISTINCT lead_id AS id FROM deal_moves WHERE handled_at IS NULL AND kind = 'leave'" if halted else TODO)]
+                "SELECT DISTINCT lead_id AS id FROM deal_moves WHERE handled_at IS NULL AND kind IN ('leave', 'never')" if halted else TODO)]
         if todo:
             with self.open_graph() as (pool, graph):
                 for lead in todo:
@@ -467,7 +473,7 @@ def answer_messages(pool: ConnectionPool, ai: Claude | None = None, wait_for_mod
 
 # ---------- A stand-in for demos ----------
 
-def play(pool: ConnectionPool, graph, cfg: Settings, lead: int, minimum_cents: int) -> None:
+def play(pool: ConnectionPool, graph, cfg: Settings, lead: int, minimum_cents: int, companies: bool = False) -> None:
     """Acts as the creator, through the same two functions as the page. It can't skip a rule, only the waiting."""
     key = secret(cfg, lead, "person")
 
@@ -483,6 +489,8 @@ def play(pool: ConnectionPool, graph, cfg: Settings, lead: int, minimum_cents: i
     if view()["stage"] == "invited":
         press("join", adult=True, dollars=minimum_cents // 100)
     if view()["stage"] == "offers":
+        if companies:
+            brandside.play(pool, graph, cfg, lead)
         with pool.connection() as conn:
             conn.execute("UPDATE leads SET due_at = now() WHERE id = %s AND simulated", (lead,))
             conn.execute("INSERT INTO audit_log (lead_id, stage, decision, detail) VALUES (%s,'deadline','skipped','demo: nobody waited')",

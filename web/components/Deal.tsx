@@ -1,6 +1,6 @@
 "use client";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import type { BrandView, DealView, PersonView, Terms } from "@/lib/types";
+import type { BrandView, CompanyView, DealView, PersonView, Terms } from "@/lib/types";
 import { HOUR } from "@/lib/time";
 
 type Info = Record<string, string | number | boolean>;
@@ -46,7 +46,7 @@ function useDeal() {
   }, [key]);
 
   const working = !!view?.last && !view.last.done && !view.stopped;
-  const over = !!view && ["signed", "closed", "over"].includes(view.stage);
+  const over = !!view && ["signed", "closed", "over", "left", "declined"].includes(view.stage);
   useEffect(() => {
     if (!key || lost) return;
     void look();
@@ -291,6 +291,60 @@ function Brand({ v, press, busy }: { v: BrandView; press: Press; busy: boolean }
   return <><h1>{title}</h1><p>{text}</p></>;
 }
 
+const listed = (words: string[]) => words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : words[0] ?? "";
+
+const COMPANY_OVER: Record<Exclude<CompanyView["stage"], "pitch">, [string, string]> = {
+  declined: ["Thanks for telling us", "We won't write about this one again."],
+  left: ["We won't write to you again", "Your address is deleted. We keep only a scrambled code of it, so that nobody here can write to you by mistake."],
+  over: ["This has ended", "Offers are closed. There is nothing you need to do."],
+};
+
+function Company({ v, press, busy }: { v: CompanyView; press: Press; busy: boolean }) {
+  const [offer, setOffer] = useState("");
+  const [most, setMost] = useState("");
+  const [maySign, setMaySign] = useState(false);
+  const [wrong, setWrong] = useState("");
+  const never = <Sure label="Never write to us" ask="Delete your address and never write again?" yes="Never write again" busy={busy} act={() => void press("never")} />;
+  if (v.stage !== "pitch") {
+    const [title, text] = COMPANY_OVER[v.stage];
+    return <><h1>{title}</h1><p>{text}</p>{v.stage !== "left" && never}</>;
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const dollars = whole(offer), limit = whole(most);
+    const problem = dollars === null || limit === null ? "Type both amounts as whole numbers of dollars, for example 2500."
+      : dollars > limit ? "Your offer is above the most you would pay." : !maySign ? "Tick the box to go on." : "";
+    setWrong(problem);
+    if (!problem) void press("bid", { dollars: dollars!, most: limit!, may_sign: maySign });
+  };
+  return (
+    <>
+      <h1>A creator is open to offers</h1>
+      <p>A clip about {v.topics?.length ? listed(v.topics) : "everyday life"} is spreading right now. The person behind it{v.country && v.country !== "unknown" ? ` (${v.country})` : ""} is
+        18 or over and has agreed to hear paid offers. We thought of {v.company} because {v.why}.</p>
+      <ul className="terms">
+        <li>One short video, published within 7 days of signing</li>
+        <li>You may use it for 3 months, with no exclusivity on either side</li>
+        <li>The creator has the last word on the idea, and it is labelled as an ad</li>
+      </ul>
+      <p>Every brand sends one sealed offer, and the creator picks one or none. You learn which clip it is once your offer is in.</p>
+      <form onSubmit={submit} noValidate>
+        <label htmlFor="bid">Your offer for the whole job</label>
+        <div className="amount"><span aria-hidden>$</span>
+          <input id="bid" inputMode="numeric" autoComplete="off" maxLength={11} value={offer} onChange={(e) => { setOffer(e.target.value); setWrong(""); }} /></div>
+        <label htmlFor="most">The most you would pay for one video</label>
+        <div className="amount"><span aria-hidden>$</span>
+          <input id="most" inputMode="numeric" autoComplete="off" maxLength={11} value={most} onChange={(e) => { setMost(e.target.value); setWrong(""); }} aria-describedby="most-hint" /></div>
+        <p id="most-hint" className="sub">Private. If the creator asks for more than your offer, we say yes only up to this amount.</p>
+        <label className="tick"><input id="maysign" type="checkbox" checked={maySign} onChange={(e) => { setMaySign(e.target.checked); setWrong(""); }} /> I may make this offer for {v.company}</label>
+        {wrong && <p className="wrong" role="alert">{wrong}</p>}
+        <button className="main" disabled={busy}>Sign up and send the offer</button>
+      </form>
+      <div className="row"><button type="button" className="quiet" disabled={busy} onClick={() => void press("not_now")}>Not this time</button>{never}</div>
+    </>
+  );
+}
+
 function Messages({ v, press, busy }: { v: DealView; press: Press; busy: boolean }) {
   const [text, setText] = useState("");
   const send = async (e: FormEvent) => {
@@ -312,7 +366,7 @@ function Messages({ v, press, busy }: { v: DealView; press: Press; busy: boolean
 }
 
 const DUE: Record<string, string> = {
-  invited: "This page closes", offers: "Offers open", choice: "The offers end", contract: "The contract ends",
+  invited: "This page closes", offers: "Offers open", pitch: "Offers close", choice: "The offers end", contract: "The contract ends",
 };
 
 export function Deal() {
@@ -331,7 +385,7 @@ export function Deal() {
       <p>{key ? "It may have ended, or part of it may be missing. Open the link from the message again." : "Open the link from the message we sent you."}</p></main>);
   if (!v) return <main><p className="empty">{offline ? "We can't reach the page. Trying again." : "Opening your page."}</p></main>;
 
-  const over = ["signed", "closed", "over"].includes(v.stage);
+  const over = ["signed", "closed", "over", "left", "declined"].includes(v.stage);
   const answer = said || (v.last?.done ? v.last.answer : ""), ends = DUE[v.stage];
   return (
     <>
@@ -342,8 +396,9 @@ export function Deal() {
         {offline && <p className="notice">We can&apos;t reach the page. Trying again.</p>}
         {!over && !v.stopped && ends && <Deadline due={v.due_at} skew={skew} speed={v.speed} what={ends} />}
         <p className={busy || answer ? "answer" : "unseen"} role="status">{busy ? "One moment." : answer}</p>
-        {v.party === "person" ? <Person v={v} press={press} busy={busy || v.stopped} /> : <Brand v={v} press={press} busy={busy || v.stopped} />}
-        {v.stage !== "closed" && <Messages key={key} v={v} press={press} busy={busy || v.stopped} />}
+        {v.party === "person" ? <Person v={v} press={press} busy={busy || v.stopped} />
+          : v.party === "company" ? <Company v={v} press={press} busy={busy || v.stopped} /> : <Brand v={v} press={press} busy={busy || v.stopped} />}
+        {v.stage !== "closed" && !(v.party === "company" && over) && <Messages key={key} v={v} press={press} busy={busy || v.stopped} />}
         {v.party === "person" && v.closed_why !== "left" && (
           <section className="leave">
             <h2>Remove me</h2>

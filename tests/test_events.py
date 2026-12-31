@@ -15,7 +15,7 @@ from viralswarm.cli import out, show_lead
 # Everything an event may contain. A new field has to be added here on purpose, after asking whether it is private.
 ALLOWED = {"live", "story_id", "stage", "waiting_for", "late", "outcome", "speed", "brand_id", "fits", "fit", "about", "yes",
            "amount_cents", "status", "call_id", "model", "prompt", "tokens_in", "tokens_out", "cost_usd", "outlets", "people",
-           "score", "articles", "shares", "stories", "took_ms", "source", "seconds", "alert_id", "open"}
+           "score", "company_id", "articles", "shares", "stories", "took_ms", "source", "seconds", "alert_id", "open"}
 
 
 def rows(pool, sql="SELECT * FROM events ORDER BY id", *args):

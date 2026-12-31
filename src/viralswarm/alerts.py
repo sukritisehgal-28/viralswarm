@@ -23,6 +23,10 @@ SELECT format('lead %%s %%s', id, waiting_for), 'waiting for you', format('Lead 
        WHEN 'contact' THEN 'a business contact' WHEN 'outreach' THEN 'your yes or no to a message' ELSE 'your yes or no to a contract' END)
   FROM leads WHERE outcome IS NULL AND waiting_for IN ('contact', 'outreach', 'contract')
 UNION ALL
+SELECT 'companies ' || p.lead_id, 'waiting for you', format('Lead %%s: %%s companies could be told that its creator is open to offers. Read the texts with: companies %%s',
+       p.lead_id, count(*), p.lead_id) FROM pitches p JOIN deals d USING (lead_id) JOIN leads l ON l.id = p.lead_id
+  WHERE p.status = 'draft' AND d.stage = 'offers' AND l.outcome IS NULL GROUP BY p.lead_id
+UNION ALL
 SELECT format('lead %%s late', id), 'late', format('Lead %%s has waited too long for you. It closes itself at %%s UTC.', id,
        to_char(due_at AT TIME ZONE 'UTC', 'DD Mon HH24:MI')) FROM leads WHERE outcome IS NULL AND late_at IS NOT NULL
 UNION ALL

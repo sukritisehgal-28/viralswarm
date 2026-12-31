@@ -32,19 +32,21 @@ class Settings(BaseSettings):
     assumed_views: int = 60_000
     deal_url: str = "http://localhost:8081"      # where scripts/deal.sh opens the private page
 
-    # Set on GCP only. The two jobs and the topic go by their full names; the three logins get limited access.
+    # Set on GCP only. The jobs and the topic go by their full names; the logins get limited access.
     claude_ready: bool = False           # true once a Claude key has been stored: the checks
     gemini_ready: bool = False           # true once a Gemini key has been stored: the writer
     pipeline_job: str = ""
     pages_job: str = ""
+    crm_job: str = ""                    # set once a HubSpot key has been stored
     events_topic: str = ""               # the Pub/Sub topic that feeds the data warehouse
     dashboard_login: str = ""
     fetcher_login: str = ""
     deal_login: str = ""
+    crm_login: str = ""
 
 
 class WebSettings(BaseSettings):
-    """The dashboard and the deal page get the database address only. They never see the salt that protects account IDs."""
+    """The dashboard, the deal page and the HubSpot sync get the database address only, never the salt that protects account IDs."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     database_url: str

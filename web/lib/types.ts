@@ -63,4 +63,9 @@ export type BrandView = Shared & {
   card: { title: string | null; country: string | null };
   offer: { amount_cents: number; terms: Terms; status: "sealed" | "withdrawn" | "chosen" | "not chosen" };
 };
-export type DealView = PersonView | BrandView;
+/** A company that has not signed up. It is never told who the creator is or which clip this is about. */
+export type CompanyView = Shared & {
+  party: "company"; stage: "pitch" | "declined" | "left" | "over"; company: string; why: string;
+  country: string | null; topics: string[] | null;
+};
+export type DealView = PersonView | BrandView | CompanyView;
