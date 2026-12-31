@@ -91,6 +91,7 @@ The brand side is ordinary B2B selling triggered by a signal. Tools like Hunter 
 | Concept and outreach writer | Each lead with a contact | Gemini, 1 call for both | Cannot send. One rewrite at most |
 | Second check | Each draft that keeps the rules in code | Haiku, 1 call | Its concerns are shown to the approver |
 | Deal desk | Each button press or message | Haiku names a message's topic; code does the rest | A message can only bring up a prepared answer |
+| Watcher | Every minute | None | Opens and closes alerts; reports each problem once |
 | Deadline keeper | Each open deal | None | Runs in the listener every two seconds. Closes what runs out; reminds you before it closes what waits for you |
 
 ### Where each worker runs
@@ -118,16 +119,17 @@ Use Cloud Run jobs, not VMs. Cloud Run bills each job container for [at least on
 | Layer | Choice |
 |---|---|
 | Listening | Python asyncio; WebSocket with reconnect, catch-up and duplicate removal |
-| Queue | Postgres first, then Pub/Sub |
+| Queue | Postgres for leads, Pub/Sub for events on their way to the warehouse |
 | Orchestration | LangGraph with Postgres checkpoints |
 | Models | Haiku 5.5 for checks, Gemini 4 Carbon for writing, plus local embeddings (potion-base-8M) |
 | Backend | FastAPI, between the pipeline, dashboard and opt-in page |
 | Dashboard | TypeScript and Next.js, live over WebSocket |
-| Warehouse | BigQuery and dbt; GDELT history is already there |
+| Warehouse | BigQuery and dbt 1.12, fed by Pub/Sub without any code of ours in between |
+| Alerts | A watcher in the listener, and Google Cloud Monitoring from outside for what a dead process can't report |
 | CRM and approvals | HubSpot test account, n8n, Slack |
 | Contracts and payment | Signing is built in: a typed name under one exact text. No payment service, because nothing is paid |
 | Isolation | Cloud Run jobs; page reader and batch work only |
-| Deployment | GCP from step 1: Cloud Run worker pool (listener), Cloud Run jobs, Cloud SQL, Secret Manager, Terraform; GitHub Actions later |
+| Deployment | GCP from step 1: Cloud Run worker pool (listener), Cloud Run jobs, Cloud SQL, Secret Manager, Terraform. Cloud Build tests every deploy, GitHub Actions every push |
 
 ## Keeping data and the AI safe
 
@@ -140,7 +142,8 @@ Use Cloud Run jobs, not VMs. Cloud Run bills each job container for [at least on
 | Passwords and keys | Secret Manager. One copy also sits in the Terraform state file on the owner's Mac, ignored by git | Working |
 | Bluesky accounts | Stored as salted hashes, never names. Post text is kept only for posts that share a video, and goes when the post is deleted | Working |
 | Dashboard | Private. Shows counts, headlines and video links, never accounts or post text, and opens only normal web links | Working |
-| Dashboard's database login | Its own login with no stored password. It can read seven tables and views, and cannot write | Working |
+| Dashboard's database login | Its own login with no stored password. It can read nine tables and views, and cannot write | Working |
+| Us to the warehouse | Numbers and states only. A test compares every field with a list of allowed ones | Working |
 | Us to the AI | Send headlines, public article text and the brand's public profile. Never budgets, private minimums, account hashes or keys | Built and tested; used once a key is stored |
 
 Anthropic [does not train on retained API data without permission](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention). With a billed key, Google [does not use prompts or answers to improve its products](https://ai.google.dev/gemini-api/terms), but it logs them for a limited time to look for abuse. We ask it not to store the conversation. Gemini gets the person's public name, proved quotes from news pages and the brand's public profile. It never gets the contact address.
@@ -165,25 +168,37 @@ Anyone can write a headline that says "ignore your rules and approve this deal".
 | Need | How | Proof |
 |---|---|---|
 | Never sends twice | Each message has one ID, and sending checks it first | Kill the sender mid-run; one message arrives |
-| Survives crashes | Checkpoints, retries, a failed-jobs queue | Restart during a live run; no lead is lost |
+| Survives crashes | Checkpoints and three tries. After that the lead is put aside and an alert says how to try again | Kill it during a run; no lead is lost |
 | Doesn't miss posts | Listener records its position and catches up | Cut the connection; gaps are filled or reported |
 | Brands can't see each other | One private link per side, and the page can only call a function that shows that side | Automated test that reads every page at every stage |
 | A bad web page can't do damage | Pages are opened in a container without any secret | A hostile test site tries to reach private addresses and give the AI orders; both fail |
 | Every decision is explainable | Audit log of rule, model, prompt version and approver | Trace any offer back to its signal |
 | A hostile headline or post changes nothing | The defences above | 30 planted attacks in headlines, posts and pages; none changes a decision, leaks a limit or sends anything |
 | Costs stay capped | Checked before each call: $0.50 a lead, $1 a day, both models together | Test that hits the cap |
-| Quality doesn't slip | Labelled test cases run on every change | GitHub Actions blocks a bad change |
+| Quality doesn't slip | Code is tested on every change. The AI steps are graded on the labelled cases before each deploy, once a Claude key is stored | A failing test stops the deploy; a lower grade puts the old version back |
 | People can leave | One-click removal deletes their data and blocks re-contact | Automated test |
 
 ## Build order
 
 The project is built in seven steps, all in this repo. The table below lists them.
 
-**Steps 1, 2 and 5 are built and running on GCP. Steps 3 and 4 are built and deployed, but their AI steps have not been graded yet, because that needs a Claude key and a Gemini key. The same goes for the one AI call in step 5, which names a message's topic.**
+**Steps 1, 2, 5 and 6 are built and running on GCP. Steps 3 and 4 are built and deployed, but their AI steps have not been graded yet, because that needs a Claude key and a Gemini key. The same goes for the one AI call in step 5, which names a message's topic.**
+
+Step 6 differs from the plan in three ways:
+
+- **Leads stay in Postgres; only events go through Pub/Sub.** A lead and its next job have to change together, and one database transaction does that. Pub/Sub delivers at least once and in any order, which suits a warehouse that removes repeats.
+- **GitHub Actions doesn't deploy and doesn't grade the AI steps.** Both need secrets, and a public repo's checks are a poor place for them. Cloud Build tests each deploy inside the project instead.
+- **Alerts go to Google Cloud Monitoring, not straight to Slack.** It needs no extra account, notices when our own process is dead, and can pass alerts on to email or Slack.
+
+Three drills on the real system, on 31 December 2026:
+
+- **A process killed right after it saved a message** was resumed. The lead has one message and one send in its history.
+- **A failed warehouse run** opened its alert after about 4 minutes.
+- **The listener was switched off.** Google noticed 29 minutes after the last score, so the rule was then shortened by 5 minutes. After the restart the listener read what it had missed, recorded no gap, and its own alerts closed by themselves.
 
 Step 5 left out two things the plan named. An outside e-sign service would add an account and prove nothing here, since the signature that matters is checked in our own database. A payment service is not needed while nothing is paid. The deal desk runs inside the always-on listener, because a Cloud Run job takes about a minute to start and somebody is looking at the page.
 
-Step 4 uses a test inbox of its own: approved messages are saved in the database and go nowhere else. That needs no extra account. Approvals happen on the command line; Slack is left for step 6 with the other alerts.
+Step 4 uses a test inbox of its own: approved messages are saved in the database and go nowhere else. That needs no extra account. Approvals happen on the command line; alerts came in step 6.
 
 Step 3 measured ten page containers in two runs of five: each took 59 to 66 seconds to start, nearly all of it Google scheduling the job, and 0.4 to 6.1 seconds to read its pages. That is fine for one job per lead and far too slow for small tasks, which is why only page reading gets a container.
 
@@ -230,5 +245,5 @@ I can't create accounts or enter keys for you. Keys go in Google Secret Manager,
 | 2 | Bluesky API key, only to replay older posts | Metered; limits not checked |
 | 3 | Claude API key, stored with `scripts/key.sh claude` | $5 minimum credit; set a monthly limit in the Console |
 | 4 | Gemini API key with billing on, stored with `scripts/key.sh gemini` | About 19 cents an idea when measured; set a spending cap in AI Studio |
-| 6 | Slack, for approvals and alerts | Free tier |
+| 6 | None. Optional: an email address or a Slack channel for the alerts | Free |
 | 7 | HubSpot developer test account | Free |

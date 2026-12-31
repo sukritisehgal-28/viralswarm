@@ -74,7 +74,7 @@ resource "google_monitoring_alert_policy" "silent" {
     display_name = "No scoring for 20 minutes"
     condition_absent {
       filter   = "resource.type=\"cloud_run_worker_pool\" AND metric.type=\"logging.googleapis.com/user/${google_logging_metric.scored.name}\""
-      duration = "1200s"
+      duration = "900s" # counting is in blocks of five minutes, so it fires about 20 minutes after the last one
       aggregations {
         alignment_period     = "300s"
         per_series_aligner   = "ALIGN_SUM"

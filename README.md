@@ -1,10 +1,12 @@
 # viralswarm
 
+[![checks](https://github.com/sukritisehgal-28/viralswarm/actions/workflows/checks.yml/badge.svg)](https://github.com/sukritisehgal-28/viralswarm/actions/workflows/checks.yml)
+
 Finds people, pets and memes going viral, matches them to brands, and takes a deal to a signed contract.
 The whole project is in this repo: code, infrastructure, design and research.
 
-- **Built so far:** the whole path, from spotting a viral moment to a contract signed by both sides.
-- **Next:** alerts, automatic checks on every change, and a data warehouse. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
+- **Built so far:** the whole path, from spotting a viral moment to a contract signed by both sides, with a data warehouse, alerts and automatic checks around it.
+- **Next:** a CRM, outreach to brands, and real cost figures in place of modelled ones. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
 
 | Part | State |
 |---|---|
@@ -14,6 +16,7 @@ The whole project is in this repo: code, infrastructure, design and research.
 | Safety check, brand fit, finding the person | Real, with Haiku 5.5 |
 | Contact finding, video idea, first message | Real, with Gemini 4 Carbon as the writer |
 | Private pages, sealed offers, deadlines, signing, stop switch | Real |
+| Data warehouse, alerts, checks on every change | Real |
 | Live leads as a whole | Switched off until you store both model keys |
 | The brands and the money | Made up. Nothing is paid |
 | The creator | Played by whoever tests it. Approved messages go to a test inbox in the database and nowhere else |
@@ -92,6 +95,47 @@ With only one offer, the creator may make one counteroffer.
 
 **Stopping.** `scripts/cloud.sh stop --by YourName` halts messages, model calls, pages and deadlines at once. Recording carries on, and "Remove me" still works. When you start again, every deadline moves by as long as the stop lasted.
 
+## What happened, and how fast
+
+Every change worth counting becomes an event. The database writes it in the same transaction as the change, so there is never one without the other.
+
+```mermaid
+flowchart LR
+  A[Postgres<br/>change + event] --> B[Listener<br/>sends every 5 seconds]
+  B --> C[Pub/Sub]
+  C --> D[BigQuery<br/>raw events]
+  D --> E[dbt, daily<br/>builds and tests the tables]
+```
+
+| Table in BigQuery | Answers |
+|---|---|
+| `swarm.funnel` | How many leads reach each step, and after how many hours |
+| `swarm.brands` | How often each brand fits, offers and wins |
+| `swarm.costs` | What the AI costs, by day, model and job |
+| `swarm.days` | Is it recording, what did it find, what came of it |
+| `swarm.leads` | One row per lead, from first signal to last signature |
+
+- **Nothing goes missing.** An event stays in Postgres until Pub/Sub confirms it. One can arrive twice, so dbt keeps one copy of each number.
+- **dbt also checks the rules.** The daily run fails, and an alert goes out, if a message was sent without a yes, a contract was signed without two, or spending passed a cap.
+- **No private details.** Events hold numbers and states: no name, address, headline, message or private minimum. A test compares every field with a list of allowed ones.
+- **Demo leads stay apart.** The funnel and the brand figures never add replays of past cases to live leads. Hours follow the deal's own clock, so a sped-up demo still shows deal hours.
+
+## When it needs you
+
+An alert opens once and closes itself when the problem is gone. `scripts/cloud.sh alerts` and the dashboard list the ones the listener noticed; the Cloud console, under Alerting, has them all.
+
+| You hear about it when | Noticed by |
+|---|---|
+| A lead waits for a contact, your yes or your signature, and again when you are late | The listener |
+| Someone on a private page wrote something that needs a person | The listener |
+| A lead failed three times and was put aside. `scripts/cloud.sh retry 1 --by YourName` tries again | The listener |
+| Bluesky or GDELT went quiet, or some minutes could not be recorded | The listener |
+| AI spending passes 80% of the daily limit, or events stop reaching the warehouse | The listener |
+| The listener itself has stopped. Google counts in blocks, so this takes 20 to 30 minutes | Google Cloud, from outside |
+| BigQuery refused an event, or the daily warehouse run failed | Google Cloud, from outside |
+
+To get them by email, put `alert_email = "you@example.com"` in `infra/terraform.tfvars`, which git ignores, and deploy again. For Slack, connect it in the Cloud console under Alerting and list the channel in `alert_channels`. Until then, nothing is sent out.
+
 ## Run it on GCP
 
 You need `gcloud` signed in, and a GCP project with billing on. Use a new project, so that deleting it later removes everything.
@@ -140,6 +184,10 @@ When the creator has signed, `approve` the lead once more to countersign. To see
 | `scripts/cloud.sh links 1` | The private links of lead 1 |
 | `scripts/cloud.sh questions` | Messages from those pages that need you |
 | `scripts/cloud.sh reply 7 --text "Yes, that works" --by YourName` | Answers message 7 on its page |
+| `scripts/cloud.sh alerts` | What needs you now |
+| `scripts/cloud.sh retry 1 --by YourName` | Tries a lead again after it failed three times |
+| `scripts/warehouse.sh` | Rebuilds and tests the warehouse tables now, and prints the main ones |
+| `scripts/cloud.sh send-events --hours 48` | Sends recent events to the warehouse again |
 | `scripts/cloud.sh stop --by YourName`, then `start` | Stops everything, then starts it again |
 | `scripts/cloud.sh resume 1` | Carries on after a crash |
 | `make teardown` | Deletes everything, including recorded data |
@@ -156,6 +204,9 @@ If you have several Google accounts, add `ACCOUNT=you@example.com` to pick one.
 | Pipeline, one short-lived container per command | Cloud Run job |
 | Page reader, one container per lead | Cloud Run job with its own identity and no secrets |
 | Postgres | Cloud SQL, smallest size |
+| Events on their way to the warehouse | Pub/Sub, which writes to BigQuery without any code of ours |
+| Warehouse tables | dbt in a daily Cloud Run job, with access to BigQuery and nothing else |
+| Alerts | Cloud Monitoring |
 | Database password, hashing key, both model keys | Secret Manager |
 
 The Terraform state in `infra/` contains the database password. It is ignored by git; keep it that way.
@@ -166,14 +217,19 @@ The Terraform state in `infra/` contains the database password. It is ignored by
 make test
 ```
 
-This starts a throwaway Postgres and deletes it afterwards. Docker is not needed. Each deploy runs the same tests in Cloud Build against Postgres 17, and stops if any fail.
+This starts a throwaway Postgres and deletes it afterwards. Docker is not needed.
+
+- **On every push and pull request,** GitHub Actions runs the tests against Postgres 17, builds the dashboard, and checks the Terraform and dbt files. It holds no key and can't reach Google Cloud.
+- **On every deploy,** Cloud Build runs the tests again and stops if any fail. Once a Claude key is stored, the new version must also pass the labelled cases, or the old one is put back.
+- **Every full run ends with a list of ten promises,** such as "never sends twice", and how many tests proved each. It fails if one has no proof. Some of those tests kill the process outright, cut the live connection, or let 30 planted attacks past a model that obeys them.
 
 ## Privacy
 
 - Bluesky account IDs are stored only as salted hashes.
 - When someone deletes a post or their account, the listener deletes what it saved.
-- The dashboard shows counts of people, never accounts or post text. It shows where each lead stands, without a name, address or message. Its database login has no password, can read eight tables and views, and cannot write.
+- The dashboard shows counts of people, never accounts or post text. It shows where each lead stands, without a name, address or message. Its database login has no password, can read nine tables and views, and cannot write.
 - The private pages use a database login that can read no table. It can call two functions: show one side of one deal, and record which button was pressed.
 - A private link is never stored, only its fingerprint. Its secret part comes after a `#`, which browsers don't send, so it stays out of web logs. The `links` and `inbox` commands do print links, so those stay in the project's own logs for 30 days.
 - Messages you review are printed by a cloud job, so they also stay in the project's own logs for 30 days. Contact addresses are masked there.
+- The warehouse gets numbers and states only, as described [above](#what-happened-and-how-fast).
 - GDELT data comes from the [GDELT Project](https://www.gdeltproject.org/).
