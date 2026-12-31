@@ -24,7 +24,7 @@ run_job() {
     sleep 3
   done
   sleep 5     # logs arrive a moment after the container ends
-  gc logging read "resource.type=cloud_run_job AND labels.\"run.googleapis.com/execution_name\"=$exe AND logName:run.googleapis.com" \
+  gc logging read "resource.type=cloud_run_job AND labels.\"run.googleapis.com/execution_name\"=$exe AND logName:run.googleapis.com AND NOT textPayload:\"Container called exit\"" \
     --order asc --limit 500 --freshness 1h --format 'value(textPayload)'
   [ -z "$(echo "$state" | cut -f2)" ]
 }

@@ -55,9 +55,12 @@ models:
 
   - name: brands
     description: Fit, offers and wins of each brand.
+    data_tests:
+      - unique:
+          arguments: { column_name: "leads_from || brand_id" }
     columns:
       - name: brand_id
-        data_tests: [unique, not_null]
+        data_tests: [not_null]
 
   - name: costs
     description: AI spending by day, model and job.

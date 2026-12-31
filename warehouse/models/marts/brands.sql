@@ -1,4 +1,4 @@
--- What each brand gets out of it. Only the last word on each offer counts.
+-- What each brand gets out of it, with live leads and replays apart. Only the last word on each offer counts.
 with checked as (
   select lead_id, string(info.brand_id) as brand_id, lax_bool(info.fits) as fits, lax_float64(info.fit) as fit
   from {{ ref('events') }}
@@ -11,6 +11,7 @@ offers as (
   qualify row_number() over (partition by lead_id, string(info.brand_id) order by event_id desc) = 1
 )
 select
+  if(live, 'live', 'replay') as leads_from,
   brand_id,
   count(*) as leads_checked,
   countif(fits) as leads_that_fit,
@@ -23,5 +24,5 @@ select
   coalesce(sum(if(signed_brand = brand_id, signed_usd, null)), 0) as signed_usd
 from checked
 left join offers using (lead_id, brand_id)
-left join {{ ref('leads') }} using (lead_id)
-group by brand_id
+join {{ ref('leads') }} using (lead_id)
+group by leads_from, brand_id
