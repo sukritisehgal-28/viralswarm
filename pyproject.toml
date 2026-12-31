@@ -34,6 +34,7 @@ packages = ["src/viralswarm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["proves(row): evidence for one row of the production table in BUILD_PLAN.md"]
 
 [tool.ruff]
 line-length = 110

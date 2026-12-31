@@ -376,18 +376,24 @@ async def run_scorer(cfg: Settings) -> None:
             await asyncio.sleep(cfg.score_every_s)
 
 
-async def run_keeper(look: Callable[[], int]) -> None:
-    """Keeps the deadlines and answers the private pages (deals.py). A failure here must never stop the recording."""
-    while True:
-        try:
-            await asyncio.to_thread(look)
-        except Exception:
-            log.exception("the deal desk failed, will retry")
-            await asyncio.sleep(30)
-        await asyncio.sleep(2)
+@dataclass
+class Chore:
+    """Something the always-on process also does. A failure is logged and must never stop the recording."""
+    name: str
+    every_s: float
+    work: Callable[[], object]
+
+    async def run(self) -> None:
+        while True:
+            try:
+                await asyncio.to_thread(self.work)
+            except Exception:
+                log.exception("%s failed, will retry", self.name)
+                await asyncio.sleep(30)
+            await asyncio.sleep(self.every_s)
 
 
-async def listen(cfg: Settings, look: Callable[[], int]) -> None:
+async def listen(cfg: Settings, chores: list[Chore]) -> None:
     async with (
         AsyncConnectionPool(cfg.database_url, min_size=1, max_size=4, open=False) as pool,
         httpx.AsyncClient(timeout=60, headers=UA, follow_redirects=True) as http,
@@ -397,4 +403,5 @@ async def listen(cfg: Settings, look: Callable[[], int]) -> None:
         tg.create_task(run_trends(cfg, pool, http))
         tg.create_task(run_gdelt(cfg, pool, http))
         tg.create_task(run_scorer(cfg))
-        tg.create_task(run_keeper(look))
+        for c in chores:
+            tg.create_task(c.run())

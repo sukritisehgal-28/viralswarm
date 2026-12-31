@@ -15,6 +15,7 @@ from langgraph.types import Command
 from psycopg_pool import ConnectionPool
 
 from .config import Settings
+from .db import google_token
 from .llm import CapReached, NotReady
 from .pages import request_job
 
@@ -32,13 +33,10 @@ def start_job(name: str, args: list[str]) -> None:
     """Starts a Cloud Run job, signed in as this container's own identity. Does not wait for it."""
     if not name:
         raise RuntimeError("this needs Google Cloud: no job name is set")
-    with httpx.Client(timeout=30) as http:
-        token = http.get("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
-                         headers={"Metadata-Flavor": "Google"}).raise_for_status().json()["access_token"]
-        r = http.post(f"https://run.googleapis.com/v2/{name}:run", headers={"Authorization": f"Bearer {token}"},
-                      json={"overrides": {"containerOverrides": [{"args": args}]}})
-        if r.is_error:
-            raise RuntimeError(f"Cloud Run refused to start the job: {r.status_code} {r.text[:300]}")
+    r = httpx.post(f"https://run.googleapis.com/v2/{name}:run", headers={"Authorization": f"Bearer {google_token()}"},
+                   json={"overrides": {"containerOverrides": [{"args": args}]}}, timeout=30)
+    if r.is_error:
+        raise RuntimeError(f"Cloud Run refused to start the job: {r.status_code} {r.text[:300]}")
 
 
 def wake(pool: ConnectionPool, cfg: Settings) -> bool:
@@ -179,6 +177,15 @@ def advance(pool: ConnectionPool, graph, lead: int, first: dict | Command | None
                          (lead, why[:300]))
             give_up(conn, lead, why[:200])
     return False
+
+
+def retry(conn, lead: int, by: str) -> bool:
+    """Gives a lead that failed too often a fresh set of tries. The next run picks it up from its last saved step."""
+    again = conn.execute("UPDATE leads SET outcome = NULL, attempts = 0, updated_at = now() - interval '1 hour' "
+                         "WHERE id = %s AND outcome LIKE 'held for a person: failed%%' RETURNING id", (lead,)).fetchone()
+    if again:
+        conn.execute("INSERT INTO audit_log (lead_id, stage, decision, detail) VALUES (%s,'retry','trying again',%s)", (lead, f"by {by}"))
+    return bool(again)
 
 
 def give_up(conn, lead: int, why: str) -> None:

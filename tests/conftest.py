@@ -12,6 +12,16 @@ from viralswarm.config import Settings
 from viralswarm.db import make_pool, migrate
 
 
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Tests marked @pytest.mark.proves("...") are the evidence for one row of the production table (scripts/proof.py)."""
+    report = yield
+    if (path := os.environ.get("PROOF")) and (report.when == "call" or not report.passed):
+        with open(path, "a") as f:
+            f.writelines(f"{m.args[0]}\t{report.outcome}\n" for m in item.iter_markers("proves"))
+    return report
+
+
 @pytest.fixture
 def cfg():
     """A fresh, empty schema for every test."""

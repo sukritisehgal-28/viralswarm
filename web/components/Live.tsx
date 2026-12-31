@@ -136,9 +136,10 @@ export function Live() {
   if (connected) seen.current = true;
 
   if (!data) return <p className="empty">{seen.current ? "Connection lost. Trying again." : "Connecting to the recorder."}</p>;
-  const { totals: t, run, stories, videos, sources, leads, stopped } = data;
+  const { totals: t, run, stories, videos, sources, leads, stopped, alerts } = data;
   const newest = stories.reduce((m, s) => (s.last_seen > m ? s.last_seen : m), "");
-  const stale = sources.filter((s) => now - Date.parse(s.updated_at) > (s.source === "gdelt" ? 60 : 25) * 60_000);
+  const stale = sources.filter((s) => now - Date.parse(s.updated_at) > (s.source === "gdelt" ? 60 : 25) * 60_000
+    && !alerts.some((a) => a.detail.startsWith(`No new data from ${s.source}`)));
   return (
     <>
       <p className={`conn ${connected ? "" : "off"}`} role="status">
@@ -147,6 +148,10 @@ export function Live() {
       </p>
       {stopped && <p className="notice">You stopped everything {ago(stopped.at, now)}. No message, model or deadline runs until you start it again. Recording carries on.</p>}
       {stale.length > 0 && <p className="notice">No new data from {stale.map((s) => s.source).join(" and ")} for a while. Scores may be out of date.</p>}
+      {alerts.length > 0 && (
+        <div className="notice"><b>Needs you</b>
+          <ul>{alerts.map((a) => <li key={a.detail + a.opened_at}>{a.detail} <small>{ago(a.opened_at, now)}</small></li>)}</ul>
+        </div>)}
       {run && run.baseline_days < 7 && (
         <p className="notice">Learning what a normal week looks like: {run.baseline_days} of 7 days. Alarms stay off until then.</p>
       )}

@@ -13,10 +13,11 @@ from langgraph.types import Command
 from rich.console import Console
 from rich.table import Table
 
-from . import deals, evals, leads, live, outreach, pipeline
+from . import alerts, deals, evals, events, leads, live, outreach, pipeline
 from . import replay as replays
 from .config import settings
 from .db import grant_logins, make_pool, migrate
+from .listeners import Chore
 from .listeners import listen as run_listeners
 from .llm import Claude, Gemini
 from .stages import PRIVATE_LINK
@@ -241,6 +242,31 @@ def start(by: str = BY):
     out.print("Running again.")
 
 
+@app.command("alerts")
+def alerts_cmd():
+    """What needs you now."""
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        rows = conn.execute("SELECT detail, opened_at FROM alerts WHERE closed_at IS NULL ORDER BY id").fetchall()
+    for r in rows:
+        out.print(f"{r['opened_at']:%d %b %H:%M}  {r['detail']}", markup=False)
+    out.print(f"{len(rows)} open.")
+
+
+@app.command()
+def retry(lead: int, by: str = BY):
+    """Give a lead that failed three times another chance. The listener picks it up within a few minutes."""
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        done = leads.retry(conn, lead, by)
+    out.print(f"Lead {lead} will be tried again." if done else f"Lead {lead} was not put aside after failing.")
+
+
+@app.command("send-events")
+def send_events(hours: int = typer.Option(24, min=1, help="How far back to go.")):
+    """Send recent events to the warehouse once more, for example after emptying it. Repeats are ignored there."""
+    with make_pool(settings().database_url) as pool:
+        out.print(f"{events.send_again(pool, hours):,} events will be sent again.")
+
+
 @app.command()
 def resume(lead: int):
     """Carry on after a crash, from the last saved step."""
@@ -257,7 +283,11 @@ def show_lead(pool, lead: int) -> None:
         calls = conn.execute("SELECT count(*) FILTER (WHERE model <> 'stub') n, count(*) FILTER (WHERE model = 'stub') s, "
                              "coalesce(sum(input_tokens + output_tokens), 0) t, coalesce(sum(cost_usd), 0) c "
                              "FROM llm_calls WHERE lead_id = %s", (lead,)).fetchone()
-        about = conn.execute("SELECT case_id, simulated, outcome FROM leads WHERE id = %s", (lead,)).fetchone()
+        models = conn.execute("SELECT stage, model, prompt, result, cost_usd FROM llm_calls WHERE lead_id = %s AND model <> 'stub' "
+                              "ORDER BY id", (lead,)).fetchall()
+        about = conn.execute("SELECT l.case_id, l.simulated, l.outcome, c.authors, c.sources, s.links "
+                             "FROM leads l LEFT JOIN clusters c ON c.id = l.cluster_id LEFT JOIN stories s ON s.id = l.story_id "
+                             "WHERE l.id = %s", (lead,)).fetchone()
         job = conn.execute("SELECT round(extract(epoch FROM started_at - requested_at)::numeric, 1) AS start, "
                            "round(extract(epoch FROM finished_at - started_at)::numeric, 1) AS work FROM page_jobs "
                            "WHERE lead_id = %s", (lead,)).fetchone()
@@ -268,6 +298,14 @@ def show_lead(pool, lead: int) -> None:
     for r in rows:
         t.add_row(r["stage"], r["decision"], r["detail"])
     out.print(t)
+    out.print(f"Signal: {about['authors']} separate voices from {about['sources']} source(s)", markup=False)
+    for x in about["links"] or []:
+        out.print(f"  {x['outlet']}: {x['url']}", markup=False, soft_wrap=True)
+    if models:
+        t = Table("Stage", "Model", "Prompt version", "Ended with", "Cost", title="Model calls")
+        for r in models:
+            t.add_row(r["stage"], r["model"], r["prompt"], r["result"] or "no answer", f"${r['cost_usd']:.5f}")
+        out.print(t)
     out.print(f"Outcome: {about['outcome'] or 'still open'}", markup=False)
     out.print(f"Model calls: {calls['n']} real and {calls['s']} placeholders, {calls['t']:,} tokens, ${calls['c']:.5f}")
     if job:
@@ -379,8 +417,13 @@ def listen():
     grant_logins(cfg.database_url, cfg.dashboard_login, cfg.fetcher_login, cfg.deal_login)
     # The key that reads messages lives in the pipeline's container only, so the desk starts one when a message comes in.
     reader = (lambda: leads.start_job(cfg.pipeline_job, ["swarm", "read-messages"])) if cfg.claude_ready and cfg.pipeline_job else None
-    with make_pool(cfg.database_url, size=2) as pool:
-        asyncio.run(run_listeners(cfg, deals.Keeper(pool, cfg, open_graph, reader).look))
+    with make_pool(cfg.database_url, size=2) as pool, make_pool(cfg.database_url, size=1) as spare:
+        chores = [Chore("the deal desk", 2, deals.Keeper(pool, cfg, open_graph, reader).look),
+                  Chore("the watch", 60, lambda: alerts.look(spare, cfg))]
+        if cfg.events_topic:
+            publish = events.to_pubsub(cfg.events_topic)
+            chores.append(Chore("sending events", 5, lambda: events.send(spare, publish)))
+        asyncio.run(run_listeners(cfg, chores))
 
 
 @app.command()

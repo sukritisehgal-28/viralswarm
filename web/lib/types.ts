@@ -20,6 +20,7 @@ export type Snapshot = {
   type: "snapshot"; stories: Story[]; videos: Video[]; leads: Lead[];
   totals: { articles: number; shares: number; posts: number; recording_since: string | null; alarms: number; passed: number; gaps: number };
   stopped: { at: string } | null;
+  alerts: { detail: string; opened_at: string }[];
   run: { at: string; baseline_days: number; took_ms: number; articles: number } | null;
   sources: { source: string; updated_at: string }[];
 };

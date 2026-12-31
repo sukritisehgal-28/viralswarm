@@ -32,11 +32,12 @@ class Settings(BaseSettings):
     assumed_views: int = 60_000
     deal_url: str = "http://localhost:8081"      # where scripts/deal.sh opens the private page
 
-    # Set on GCP only. The two jobs are started by full name; the three logins get limited access.
+    # Set on GCP only. The two jobs and the topic go by their full names; the three logins get limited access.
     claude_ready: bool = False           # true once a Claude key has been stored: the checks
     gemini_ready: bool = False           # true once a Gemini key has been stored: the writer
     pipeline_job: str = ""
     pages_job: str = ""
+    events_topic: str = ""               # the Pub/Sub topic that feeds the data warehouse
     dashboard_login: str = ""
     fetcher_login: str = ""
     deal_login: str = ""

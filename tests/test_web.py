@@ -58,8 +58,10 @@ def test_deadlines_and_a_stop_are_shown(client, pool):
         c.execute("INSERT INTO deal_moves (lead_id, party, kind, data, needs_person) VALUES (%s, 'person', 'message', "
                   "'{\"text\": \"a private question\"}', true)", (lead,))
         c.execute("INSERT INTO stopped (by_whom) VALUES ('Sam')")
+        c.execute("INSERT INTO alerts (key, kind, detail, closed_at) VALUES ('a', 'late', 'Lead 1 is late.', NULL), ('b', 'late', 'solved', now())")
     d = client.get("/api/live")
     got = d.json()["leads"][0]
+    assert [a["detail"] for a in d.json()["alerts"]] == ["Lead 1 is late."]
     assert got["due_at"] and got["late"] is True and got["questions"] == 1 and d.json()["stopped"]["at"]
     assert not any(x in d.text for x in ("123456", "private question", "Sam"))
 

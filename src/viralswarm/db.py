@@ -28,6 +28,12 @@ def migrate(url: str) -> list[str]:
     return done
 
 
+def google_token() -> str:
+    """A pass for Google's own services, as this container's identity. Google renews it every hour, so there is no key."""
+    return httpx.get("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+                     headers={"Metadata-Flavor": "Google"}, timeout=10).raise_for_status().json()["access_token"]
+
+
 def address(url: str) -> Callable[[], str]:
     """How to reach the database. An address with no password on Google signs in as the container's own identity,
     with a pass that Google renews every hour. There is then no password to store, or to steal."""
@@ -35,11 +41,7 @@ def address(url: str) -> Callable[[], str]:
     if u.password or "/cloudsql/" not in url:
         return lambda: url
 
-    def with_pass() -> str:
-        r = httpx.get("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
-                      headers={"Metadata-Flavor": "Google"}, timeout=10).raise_for_status()
-        return psycopg.conninfo.make_conninfo(url, password=r.json()["access_token"])
-    return with_pass
+    return lambda: psycopg.conninfo.make_conninfo(url, password=google_token())
 
 
 def grant_logins(url: str, dashboard: str, fetcher: str, deal: str = "") -> None:

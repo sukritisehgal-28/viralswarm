@@ -33,6 +33,7 @@ small, .sub, footer { color: var(--text-secondary); font-size: 13px; }
 .conn span { color: var(--good); }
 .conn.off span { color: var(--bad); }
 .notice { background: var(--surface-1); border-left: 3px solid var(--alarm); padding: 8px 12px; }
+.notice ul { margin: 4px 0 0; padding-left: 18px; }
 .empty { color: var(--text-secondary); padding: 20px 0; }
 .empty.tall { min-height: 420px; }
 
