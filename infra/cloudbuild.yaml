@@ -7,13 +7,13 @@ steps:
     waitFor: [database]
     name: ghcr.io/astral-sh/uv:0.13-python3.13-trixie-slim
     entrypoint: bash
-    env: ["TEST_DATABASE_URL=postgresql://postgres:test@pg:5432/postgres", "UV_PROJECT_ENVIRONMENT=/tmp/venv"]
+    env: ["TEST_SERVER=postgresql://postgres:test@pg:5432", "UV_PROJECT_ENVIRONMENT=/tmp/venv", "UV_FROZEN=1"]
     args:
       - -c
       - |
         uv sync --frozen --quiet
         for i in $(seq 60); do (echo > /dev/tcp/pg/5432) 2>/dev/null && break; sleep 1; done; sleep 2
-        uv run --frozen ruff check src tests && uv run --frozen pytest -q --timeout 60
+        uv run ruff check src tests && scripts/test.sh
   - id: image
     waitFor: ["-"]
     name: gcr.io/cloud-builders/docker

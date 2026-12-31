@@ -28,17 +28,22 @@ class Settings(BaseSettings):
     max_new_leads: int = 5               # at most this many new stories per run
     writer_thinking: str = "medium"      # low, medium or high. More thinking costs more
 
-    # Set on GCP only. The two jobs are started by full name; the two logins get limited access.
+    # Deals. Live leads have no public source for someone's ordinary views, so opening offers assume this many.
+    assumed_views: int = 60_000
+    deal_url: str = "http://localhost:8081"      # where scripts/deal.sh opens the private page
+
+    # Set on GCP only. The two jobs are started by full name; the three logins get limited access.
     claude_ready: bool = False           # true once a Claude key has been stored: the checks
     gemini_ready: bool = False           # true once a Gemini key has been stored: the writer
     pipeline_job: str = ""
     pages_job: str = ""
     dashboard_login: str = ""
     fetcher_login: str = ""
+    deal_login: str = ""
 
 
 class WebSettings(BaseSettings):
-    """The dashboard gets the database address only. It never sees the salt that protects account IDs."""
+    """The dashboard and the deal page get the database address only. They never see the salt that protects account IDs."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     database_url: str

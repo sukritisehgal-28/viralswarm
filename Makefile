@@ -1,4 +1,4 @@
-.PHONY: test lint deploy claude-key gemini-key status dashboard teardown
+.PHONY: test lint deploy claude-key gemini-key status dashboard deal teardown
 test:       ## tests use a throwaway Postgres, deleted afterwards
 	scripts/test.sh
 lint:
@@ -13,5 +13,7 @@ status:
 	scripts/cloud.sh status
 dashboard:  ## private, at http://localhost:8080
 	scripts/dashboard.sh
+deal:       ## the private page for creators and brands, at http://localhost:8081
+	scripts/deal.sh
 teardown:   ## removes everything, including recorded data
 	scripts/teardown.sh

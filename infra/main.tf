@@ -38,7 +38,7 @@ locals {
   live      = var.image == "" ? 0 : 1
   jobs      = "projects/${var.project_id}/locations/${var.region}/jobs"
   # Logins without a password: the container proves who it is with a pass that Google renews every hour.
-  limited = { for k, a in { web = google_service_account.web, pages = google_service_account.pages } :
+  limited = { for k, a in { web = google_service_account.web, pages = google_service_account.pages, deal = google_service_account.deal } :
   k => trimsuffix(a.email, ".gserviceaccount.com") }
   limited_url = { for k, login in local.limited :
   k => "postgresql://${urlencode(login)}@/${google_sql_database.swarm.name}?host=${local.db_socket}" }
@@ -121,11 +121,28 @@ resource "google_project_iam_member" "pages_sql" {
   member  = google_service_account.pages.member
 }
 
+# The private page for creators and brands. It holds no secret, and its database login can call two functions and read no table.
+resource "google_service_account" "deal" {
+  account_id   = "swarm-deal"
+  display_name = "Swarm deal page"
+  depends_on   = [time_sleep.apis_ready]
+}
+
+resource "google_project_iam_member" "deal_sql" {
+  project = var.project_id
+  role    = "roles/cloudsql.client"
+  member  = google_service_account.deal.member
+}
+
 resource "google_project_iam_member" "limited_login" {
-  for_each = { web = google_service_account.web.member, pages = google_service_account.pages.member }
-  project  = var.project_id
-  role     = "roles/cloudsql.instanceUser"
-  member   = each.value
+  for_each = {
+    web   = google_service_account.web.member
+    pages = google_service_account.pages.member
+    deal  = google_service_account.deal.member
+  }
+  project = var.project_id
+  role    = "roles/cloudsql.instanceUser"
+  member  = each.value
 }
 
 # The listener may start the pipeline, and the pipeline may start page readers. Nothing else can be started.
@@ -201,7 +218,7 @@ resource "google_sql_user" "swarm" {
   deletion_policy = "ABANDON"
 }
 
-# These two start with no rights at all. The listener adds each to its small group (migration 003).
+# These start with no rights at all. The listener adds each to its small group (migrations 003 and 005).
 resource "google_sql_user" "limited" {
   for_each        = local.limited
   name            = each.value
@@ -275,6 +292,7 @@ resource "google_cloud_run_v2_worker_pool" "listener" {
           PIPELINE_JOB    = "${local.jobs}/swarm"
           DASHBOARD_LOGIN = google_sql_user.limited["web"].name
           FETCHER_LOGIN   = google_sql_user.limited["pages"].name
+          DEAL_LOGIN      = google_sql_user.limited["deal"].name
         }
         content {
           name  = env.key
@@ -414,6 +432,46 @@ resource "google_cloud_run_v2_service" "web" {
     }
   }
   depends_on = [google_project_iam_member.web_sql, google_project_iam_member.limited_login, google_sql_user.limited]
+}
+
+# ---------- The deal page: private as well, because everything here is a test ----------
+
+resource "google_cloud_run_v2_service" "deal" {
+  count               = local.live
+  name                = "swarm-deal"
+  location            = var.region
+  deletion_protection = false
+  template {
+    service_account                  = google_service_account.deal.email
+    timeout                          = "30s"
+    max_instance_request_concurrency = 40
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 1
+    }
+    volumes {
+      name = "cloudsql"
+      cloud_sql_instance { instances = [google_sql_database_instance.db.connection_name] }
+    }
+    containers {
+      image = var.image
+      args  = ["swarm", "deal-page", "--host", "0.0.0.0"]
+      ports { container_port = 8080 }
+      resources {
+        limits   = { cpu = "1", memory = "512Mi" }
+        cpu_idle = true
+      }
+      env {
+        name  = "DATABASE_URL"
+        value = local.limited_url["deal"]
+      }
+      volume_mounts {
+        name       = "cloudsql"
+        mount_path = "/cloudsql"
+      }
+    }
+  }
+  depends_on = [google_project_iam_member.deal_sql, google_project_iam_member.limited_login, google_sql_user.limited]
 }
 
 output "dashboard" { value = one(google_cloud_run_v2_service.web[*].uri) }

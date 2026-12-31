@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from .judge import plain
 from .llm import Claude, Gemini
+from .stages import DISCLOSURE, PRIVATE_LINK
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 BUSINESS = re.compile(r"\b(?:business|bookings?|management|manager|agent|agency|enquir\w+|inquir\w+|partnerships?|collab\w*)\b",
@@ -224,9 +225,6 @@ def review(ai: Claude, lead: int | None, person: str, known: list[dict], idea: I
 
 # ---------- 6. The text a person approves ----------
 
-DISCLOSURE = "Paid partnership label on screen, plus 'ad' said out loud"          # never left to the writer
-
-
 def concept(idea: Idea) -> dict:
     return {"title": idea.title, "hook": idea.hook, "shots": idea.shots, "last_line": idea.last_line,
             "brand_role": idea.brand_role, "for_the_creator": idea.gain, "disclosure": DISCLOSURE}
@@ -239,6 +237,7 @@ def letter(brand: dict, idea: Idea) -> tuple[str, str]:
         f"The idea is called \"{idea.title}\". It opens like this: {idea.hook}\n\n"
         "How it works: you set your own private minimum price and choose between offers. There's no exclusivity, you can "
         "veto any line, and you'd have at least 24 hours with any contract. The video would be clearly labelled as an ad.\n\n"
+        f"Say yes or no here: {PRIVATE_LINK}\n\n"
         "Reply STOP and we'll delete your details and never write again.\n\n"
         "[TEST: the brand is made up. This message goes to a test inbox and to nobody else.]")
 

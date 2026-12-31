@@ -50,6 +50,20 @@ def test_leads_show_where_they_stand_but_no_name_address_or_message(client, pool
         assert private not in text
 
 
+def test_deadlines_and_a_stop_are_shown(client, pool):
+    with pool.connection() as c:
+        lead = c.execute("INSERT INTO leads (case_id, stage, waiting_for, due_at, late_at) VALUES "
+                         "('story-1', 'draft', 'outreach', now() + interval '2 hours', now()) RETURNING id").fetchone()["id"]
+        c.execute("INSERT INTO deals (lead_id, min_price_cents) VALUES (%s, 123456)", (lead,))
+        c.execute("INSERT INTO deal_moves (lead_id, party, kind, data, needs_person) VALUES (%s, 'person', 'message', "
+                  "'{\"text\": \"a private question\"}', true)", (lead,))
+        c.execute("INSERT INTO stopped (by_whom) VALUES ('Sam')")
+    d = client.get("/api/live")
+    got = d.json()["leads"][0]
+    assert got["due_at"] and got["late"] is True and got["questions"] == 1 and d.json()["stopped"]["at"]
+    assert not any(x in d.text for x in ("123456", "private question", "Sam"))
+
+
 def test_new_scores_are_pushed_to_an_open_page(client, cfg, pool):
     with client.websocket_connect("/ws", headers={"origin": "http://testserver", "host": "testserver"}) as ws:
         assert json.loads(ws.receive_text())["stories"] == []

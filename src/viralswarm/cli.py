@@ -13,15 +13,25 @@ from langgraph.types import Command
 from rich.console import Console
 from rich.table import Table
 
-from . import evals, leads, live, outreach, pipeline
+from . import deals, evals, leads, live, outreach, pipeline
 from . import replay as replays
 from .config import settings
 from .db import grant_logins, make_pool, migrate
 from .listeners import listen as run_listeners
 from .llm import Claude, Gemini
+from .stages import PRIVATE_LINK
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
-out = Console(width=130)
+
+
+class Screen(Console):
+    """Prints outside text without hidden characters. In a terminal those could rewrite what you are about to approve."""
+
+    def render_str(self, text: str, **kw):
+        return super().render_str("".join(c for c in text if c.isprintable() or c == "\n"), **kw)
+
+
+out = Screen(width=130)
 
 
 @contextmanager
@@ -41,7 +51,16 @@ def thread(lead: int) -> dict:
     return {"configurable": {"thread_id": f"lead-{lead}"}}
 
 
-def report(graph, lead: int) -> None:
+def print_links(pool, cfg, lead: int) -> bool:
+    with pool.connection() as conn:
+        rows = conn.execute("SELECT p.party, b.name FROM deal_passes p LEFT JOIN brands b ON b.id = p.party WHERE p.lead_id = %s "
+                            "ORDER BY p.party <> 'person', p.party", (lead,)).fetchall()
+    for r in rows:
+        out.print(f"  {r['name'] or 'The creator'}: {deals.link(cfg, lead, r['party'])}", markup=False, soft_wrap=True)
+    return bool(rows)
+
+
+def report(graph, lead: int, pool=None) -> None:
     st = graph.get_state(thread(lead))
     waiting = [i.value for t in st.tasks for i in t.interrupts if "title" in i.value]
     if waiting:
@@ -52,6 +71,9 @@ def report(graph, lead: int) -> None:
         yes = {"contact": f"contact {lead} --address ADDRESS --url PAGE --by NAME"}.get(w["kind"], f"approve {lead} --by NAME")
         more = f", change {lead} --note WHAT --by NAME" if w["kind"] == "outreach" and st.values["case"].get("live") else ""
         out.print(f"Lead {lead} is paused. Answer with: {yes}{more}, or reject {lead} --by NAME", markup=False)
+    elif any(i.value.get("kind") == "deal" for t in st.tasks for i in t.interrupts):
+        out.print(f"Lead {lead} is with the deal desk. Open the page with scripts/deal.sh, then use a private link:")
+        print_links(pool, settings(), lead)
     else:
         out.print(f"Lead {lead} finished: {st.values.get('outcome')}", markup=False)
 
@@ -62,46 +84,68 @@ def migrate_cmd():
     out.print(f"applied: {migrate(settings().database_url) or 'nothing new'}")
 
 
+SPEED = typer.Option(1, min=1, max=3600, help="Demo clock. 240 makes an hour pass in 15 seconds.")
+
+
+def halted(pool) -> None:
+    with pool.connection() as conn:
+        if deals.is_stopped(conn):
+            out.print("Everything is stopped. Start again with: start --by NAME")
+            raise typer.Exit(1)
+
+
 @app.command()
-def run(case: str, auto: bool = typer.Option(False, help="Approve automatically. Demo only.")):
-    """Take a past case from spike towards a signed contract. It pauses for approval twice."""
+def run(case: str, auto: bool = typer.Option(False, help="Approve, and play the creator, automatically. Demo only."),
+        speed: int = SPEED):
+    """Take a past case from spike towards a signed contract. It waits for you, for the creator's page and for you again."""
+    cfg = settings()
     with open_graph() as (pool, graph):
-        lead = pipeline.new_lead(pool, case)
-        graph.invoke({"lead_id": lead, "case": pipeline.load(case)}, thread(lead))
-        while auto and graph.get_state(thread(lead)).next:
-            graph.invoke(Command(resume={"approved": True, "by": "auto (demo)"}), thread(lead))
-        report(graph, lead)
+        halted(pool)
+        facts = pipeline.load(case)                                # first, so a wrong name leaves no empty lead behind
+        lead = pipeline.new_lead(pool, case, speed)
+        graph.invoke({"lead_id": lead, "case": facts}, thread(lead))
+        if auto:
+            yes = Command(resume={"approved": True, "by": "auto (demo)"})
+            graph.invoke(yes, thread(lead))
+            deals.play(pool, graph, cfg, lead, facts["simulated_person"]["min_price_cents"])
+            if graph.get_state(thread(lead)).next:
+                graph.invoke(yes, thread(lead))
+        report(graph, lead, pool)
         if auto:
             show_lead(pool, lead)
 
 
-def answer(lead: int, by: str, approved: bool, kinds: tuple[str, ...], write: bool = False, **extra: str) -> None:
+def answer(lead: int, by: str, approved: bool, kinds: tuple[str, ...], write: bool = False, speed: int = 0, **extra: str) -> None:
     """Passes on a person's answer. `write` is for answers that make the models work again."""
     if write:
         need_keys()
-    with open_graph(live_leads=write) as (pool, graph):
+    with open_graph(live_leads=write) as (pool, graph), deals.alone(pool, lead, patient=True):
+        halted(pool)
         st = graph.get_state(thread(lead))
         kind = next((i.value["kind"] for t in st.tasks for i in t.interrupts if "title" in i.value), None)
         if kind not in kinds or ("change" in extra and not st.values["case"].get("live")):
             out.print(f"Lead {lead} is not waiting for that. It is waiting for: {kind or 'nothing'}", markup=False)
             raise typer.Exit(1)
         resume = Command(resume={"approved": approved, "by": by, **extra})
+        if speed:
+            with pool.connection() as conn:
+                conn.execute("UPDATE leads SET speed = %s WHERE id = %s", (speed, lead))
         if not st.values["case"].get("live"):
             graph.invoke(resume, thread(lead))
         elif not leads.advance(pool, graph, lead, resume):
             out.print("Your answer is saved, but the next step failed. The next run tries it again.")
             show_lead(pool, lead)
             raise typer.Exit(1)
-        report(graph, lead)
+        report(graph, lead, pool)
 
 
 BY = typer.Option(..., help="Your name, kept in the audit log.")
 
 
 @app.command()
-def approve(lead: int, by: str = BY):
+def approve(lead: int, by: str = BY, speed: int = typer.Option(0, min=0, max=3600, help="Change the demo clock. See run --speed.")):
     """Say yes to the message or the contract that a lead is waiting to send or sign."""
-    answer(lead, by, True, ("outreach", "contract"))
+    answer(lead, by, True, ("outreach", "contract"), speed=speed)
 
 
 @app.command()
@@ -130,22 +174,81 @@ def contact(lead: int, address: str = typer.Option(..., help="A business address
 def inbox(count: int = 5):
     """The latest messages in the test inbox. Nothing here ever left the system."""
     with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        cfg = settings()
         rows = conn.execute("SELECT m.*, o.delivered_at, a.approver FROM outbox o JOIN messages m ON m.id = o.message_id "
                             "JOIN approvals a ON a.id = m.approval_id ORDER BY o.delivered_at DESC LIMIT %s", (count,)).fetchall()
     for r in rows:
         out.rule(f"Lead {r['lead_id']}, {r['delivered_at']:%d %b %Y %H:%M}, approved by {r['approver']}")
-        out.print(f"To: {outreach.mask(r['recipient'])}\nSubject: {r['subject']}\n\n{r['body']}", markup=False)
+        out.print(f"To: {outreach.mask(r['recipient'])}\nSubject: {r['subject']}\n\n"
+                  f"{r['body'].replace(PRIVATE_LINK, deals.link(cfg, r['lead_id'], 'person'))}", markup=False, soft_wrap=True)
     out.print(f"{len(rows)} message(s) shown.")
+
+
+@app.command()
+def links(lead: int):
+    """The private links of one deal. In a real launch only their owners would have them."""
+    cfg = settings()
+    with make_pool(cfg.database_url) as pool:
+        if not print_links(pool, cfg, lead):
+            out.print(f"Lead {lead} has no deal page yet.")
+
+
+@app.command()
+def questions():
+    """Messages from the private pages that need a person."""
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        rows = conn.execute("SELECT id, lead_id, party, data->>'text' AS text FROM deal_moves WHERE needs_person ORDER BY id").fetchall()
+    for r in rows:
+        out.print(f"{r['id']}. Lead {r['lead_id']}, {'the creator' if r['party'] == 'person' else r['party']}: {deals.typed(r['text'])}", markup=False)
+    out.print(f"{len(rows)} waiting." + (" Answer with: reply NUMBER --text WORDS --by NAME" if rows else ""), markup=False)
+
+
+@app.command()
+def reply(number: int, text: str = typer.Option(..., help="Shown on their page, under their message."), by: str = BY):
+    """Answer one of those messages."""
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        done = conn.execute("UPDATE deal_moves SET answer = %s, needs_person = false WHERE id = %s AND kind = 'message' "
+                            "RETURNING lead_id", (text[:1000], number)).fetchone()
+        if done:
+            conn.execute("INSERT INTO audit_log (lead_id, stage, decision, detail) VALUES (%s,'message','answered',%s)",
+                         (done["lead_id"], f"by {by}"))
+    out.print("Your answer is on their page." if done else f"There is no message {number}.")
+
+
+@app.command("read-messages")
+def read_messages():
+    """Sort new messages into topics with Haiku. The listener starts this when needed."""
+    need_keys("claude")
+    cfg = settings()
+    with make_pool(cfg.database_url) as pool:
+        deals.answer_messages(pool, Claude(pool, cfg))
+
+
+@app.command()
+def stop(by: str = BY):
+    """Stop everything at once: messages, model calls, private pages and deadlines. Recording carries on."""
+    migrate(settings().database_url)
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        deals.stop(conn, by)
+    out.print("Everything is stopped. Start again with: start --by NAME")
+
+
+@app.command()
+def start(by: str = BY):
+    """Start again after a stop. Every deadline moves by as long as the stop lasted."""
+    with make_pool(settings().database_url) as pool, pool.connection() as conn:
+        deals.start(conn, by)
+    out.print("Running again.")
 
 
 @app.command()
 def resume(lead: int):
     """Carry on after a crash, from the last saved step."""
-    with open_graph() as (_, graph):
+    with open_graph() as (pool, graph), deals.alone(pool, lead, patient=True):
         st = graph.get_state(thread(lead))
         if st.next and not any(t.interrupts for t in st.tasks):
             graph.invoke(None, thread(lead))
-        report(graph, lead)
+        report(graph, lead, pool)
 
 
 def show_lead(pool, lead: int) -> None:
@@ -230,7 +333,7 @@ def time_containers(count: int = 5):
 
 
 @app.command("eval")
-def eval_cmd(stage: str = typer.Argument("all", help="guard, screen, people, real, review or all. Or: writer")):
+def eval_cmd(stage: str = typer.Argument("all", help="guard, screen, people, real, review, desk or all. Or: writer")):
     """Grade the model steps against labelled cases, for a few cents. `writer` is separate, because Gemini costs more."""
     need_keys("gemini" if stage == "writer" else "claude")
     cfg = settings()
@@ -273,8 +376,11 @@ def listen():
     logging.getLogger("httpx").setLevel(logging.WARNING)
     cfg = settings()
     migrate(cfg.database_url)
-    grant_logins(cfg.database_url, cfg.dashboard_login, cfg.fetcher_login)
-    asyncio.run(run_listeners(cfg))
+    grant_logins(cfg.database_url, cfg.dashboard_login, cfg.fetcher_login, cfg.deal_login)
+    # The key that reads messages lives in the pipeline's container only, so the desk starts one when a message comes in.
+    reader = (lambda: leads.start_job(cfg.pipeline_job, ["swarm", "read-messages"])) if cfg.claude_ready and cfg.pipeline_job else None
+    with make_pool(cfg.database_url, size=2) as pool:
+        asyncio.run(run_listeners(cfg, deals.Keeper(pool, cfg, open_graph, reader).look))
 
 
 @app.command()
@@ -321,6 +427,12 @@ def replay(folder: Path = Path("replay"), save: bool = typer.Option(False, help=
 def web(port: int = typer.Option(8080, envvar="PORT"), host: str = "127.0.0.1"):
     """Serve the dashboard."""
     uvicorn.run("viralswarm.web:app", host=host, port=port, log_level="info", ws_ping_interval=25)
+
+
+@app.command("deal-page")
+def deal_page(port: int = typer.Option(8081, envvar="PORT"), host: str = "127.0.0.1"):
+    """Serve the private page for creators and brands."""
+    uvicorn.run("viralswarm.deal_web:app", host=host, port=port, log_level="info")
 
 
 if __name__ == "__main__":

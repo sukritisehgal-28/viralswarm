@@ -21,10 +21,10 @@ from .pages import request_job
 log = logging.getLogger("leads")
 TRIES = 3
 TODO = """
-SELECT EXISTS (SELECT 1 FROM stories s WHERE s.passed_at > now() - interval '24 hours'
+SELECT NOT EXISTS (SELECT 1 FROM stopped) AND (EXISTS (SELECT 1 FROM stories s WHERE s.passed_at > now() - interval '24 hours'
                AND NOT EXISTS (SELECT 1 FROM leads l WHERE l.story_id = s.id))
     OR EXISTS (SELECT 1 FROM leads WHERE NOT simulated AND outcome IS NULL AND waiting_for IS NULL
-               AND updated_at < now() - interval '15 minutes') AS yes
+               AND updated_at < now() - interval '15 minutes')) AS yes
 """
 
 
@@ -155,6 +155,8 @@ def advance(pool: ConnectionPool, graph, lead: int, first: dict | Command | None
                 with pool.connection() as conn:
                     if not any(r["ready"] for r in waiting(conn) if r["lead_id"] == lead):
                         return True
+                first = Command(resume=True)
+            elif any(i.value.get("kind") == "deal" for t in st.tasks for i in t.interrupts):
                 first = Command(resume=True)
         graph.invoke(first, thread)
         return True

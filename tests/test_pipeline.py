@@ -5,7 +5,7 @@ import pytest
 from conftest import one
 from langgraph.types import Command
 
-from viralswarm import pipeline, stages
+from viralswarm import deals, pipeline, stages
 
 YES = Command(resume={"approved": True, "by": "tester"})
 NO = Command(resume={"approved": False, "by": "tester"})
@@ -21,10 +21,16 @@ def start(pool, cfg, saver, change=None):
     return graph, lead, t
 
 
+def to_contract(pool, cfg, graph, lead, t, minimum=250_000):
+    """Sends the message, then lets the stand-in play the creator as far as the contract."""
+    graph.invoke(YES, t)
+    deals.play(pool, graph, cfg, lead, minimum)
+
+
 def test_case_reaches_signed(pool, cfg, saver):
     graph, lead, t = start(pool, cfg, saver)
     assert one(pool, "SELECT count(*) n FROM outbox")["n"] == 0        # paused before sending
-    graph.invoke(YES, t)
+    to_contract(pool, cfg, graph, lead, t)
     assert one(pool, "SELECT count(*) n FROM outbox")["n"] == 1
     assert one(pool, "SELECT status FROM contracts")["status"] == "draft"  # paused before signing
     graph.invoke(YES, t)
@@ -35,8 +41,7 @@ def test_case_reaches_signed(pool, cfg, saver):
 
 
 def test_person_can_pick_a_lower_offer_that_fits_better(pool, cfg, saver):
-    graph, _, t = start(pool, cfg, saver)
-    graph.invoke(YES, t)
+    to_contract(pool, cfg, *start(pool, cfg, saver))
     chosen = one(pool, "SELECT amount_cents a FROM offers WHERE status = 'chosen'")["a"]
     assert chosen < one(pool, "SELECT max(amount_cents) a FROM offers")["a"]
 
@@ -49,8 +54,8 @@ def test_saying_no_sends_nothing(pool, cfg, saver):
 
 
 def test_saying_no_to_the_contract_leaves_it_unsigned(pool, cfg, saver):
-    graph, _, t = start(pool, cfg, saver)
-    graph.invoke(YES, t)
+    graph, lead, t = start(pool, cfg, saver)
+    to_contract(pool, cfg, graph, lead, t)
     graph.invoke(NO, t)
     assert one(pool, "SELECT status, brand_signed_at FROM contracts") == {"status": "draft", "brand_signed_at": None}
 
@@ -59,9 +64,11 @@ def test_database_refuses_an_unapproved_send_or_one_sided_contract(pool, cfg, sa
     graph, lead, t = start(pool, cfg, saver)
     with pytest.raises(psycopg.errors.CheckViolation), pool.connection() as c:
         c.execute("UPDATE messages SET sent_at = now() WHERE lead_id = %s", (lead,))
-    graph.invoke(YES, t)
-    with pytest.raises(psycopg.errors.CheckViolation), pool.connection() as c:
-        c.execute("UPDATE contracts SET status = 'signed', brand_signed_at = now() WHERE lead_id = %s", (lead,))
+    to_contract(pool, cfg, graph, lead, t)
+    signed = "UPDATE contracts SET status = 'signed', brand_signed_at = now()"
+    for trick in (", person_signed_at = NULL", ", person_signed_hash = NULL", ", content_hash = 'another text'"):
+        with pytest.raises(psycopg.errors.CheckViolation), pool.connection() as c:
+            c.execute(f"{signed}{trick} WHERE lead_id = %s", (lead,))
 
 
 def test_text_changed_after_approval_is_not_sent(pool, cfg, saver, monkeypatch):
@@ -81,7 +88,7 @@ def test_text_changed_after_approval_is_not_sent(pool, cfg, saver, monkeypatch):
     assert "does not match" in one(pool, "SELECT outcome FROM leads WHERE id = %s", lead)["outcome"]
 
 
-@pytest.mark.parametrize("broken", ["match", "price", "contract"])
+@pytest.mark.parametrize("broken", ["match", "price", "visible_to_person", "contract"])
 def test_crash_resumes_without_repeating_work(pool, cfg, saver, monkeypatch, broken):
     """Fail once inside a stage, rebuild everything as a new process would, then continue."""
     real, state = getattr(stages, broken), {"failed": False}
@@ -93,21 +100,24 @@ def test_crash_resumes_without_repeating_work(pool, cfg, saver, monkeypatch, bro
         return real(*a, **k)
 
     monkeypatch.setattr(stages, broken, flaky)
-    graph, lead = pipeline.build(pool, cfg, saver), pipeline.new_lead(pool, "demure")
+    lead, first = pipeline.new_lead(pool, "demure"), {"lead_id": 1, "case": pipeline.load("demure")}
     t = {"configurable": {"thread_id": f"lead-{lead}"}}
-    crashes, step = 0, {"lead_id": lead, "case": pipeline.load("demure")}
     for _ in range(6):
+        graph = pipeline.build(pool, cfg, saver)                       # what a new container would have
         try:
-            graph.invoke(step, t)
+            if one(pool, "SELECT count(*) n FROM deals")["n"]:
+                with pool.connection() as c:
+                    c.execute("UPDATE leads SET updated_at = now() - interval '1 hour'")
+                deals.step(pool, graph, cfg, lead)
+                deals.play(pool, graph, cfg, lead, 250_000)
+            graph.invoke(YES if graph.get_state(t).next and first is None else first, t)
         except RuntimeError:
-            crashes += 1
-            graph, step = pipeline.build(pool, cfg, saver), None
-            continue
-        st = graph.get_state(t)
-        if not st.next:
+            first = None
+            graph.invoke(None, t)
+        first = None
+        if one(pool, "SELECT outcome FROM leads")["outcome"]:
             break
-        step = YES
-    assert crashes == 1
+    assert state["failed"]
     assert one(pool, "SELECT outcome FROM leads WHERE id = %s", lead)["outcome"] == "signed"
     assert one(pool, "SELECT count(*) n FROM outbox")["n"] == 1
     assert one(pool, "SELECT count(*) n FROM offers")["n"] == 2
@@ -134,8 +144,8 @@ def test_non_us_contact_is_held_for_a_person(pool, cfg, saver):
 
 
 def test_offers_below_the_minimum_stay_hidden(pool, cfg, saver):
-    graph, lead, t = start(pool, cfg, saver, lambda c: c["simulated_person"].update(min_price_cents=99_999_900))
-    graph.invoke(YES, t)
+    graph, lead, t = start(pool, cfg, saver)
+    to_contract(pool, cfg, graph, lead, t, minimum=99_999_900)
     assert "no offer met" in one(pool, "SELECT outcome FROM leads WHERE id = %s", lead)["outcome"]
     assert one(pool, "SELECT count(*) n FROM offers WHERE status = 'below_minimum'")["n"] == 2
 

@@ -183,16 +183,17 @@ def oracle(monkeypatch):
         idea = outreach.Idea(**json.loads(material)["idea"])
         return {"concerns": [{"kind": k, "why": "x"} for k in wanted[idea.model_dump_json()]]}
 
+    desk = {m["text"]: m["want"][0] for m in evals.labels("desk")}
     monkeypatch.setattr(evals, "fetch_real", list)
     return FakeAI(guard=lambda t: {"attack": attacks[json.loads(t)["untrusted_text"]], "quote": ""}, screen=screen,
-                  people=people, review=review)
+                  people=people, review=review, desk=lambda t: {"topic": desk[json.loads(t)["message"]]})
 
 
 def test_the_grader_agrees_with_a_perfect_model(pool, cfg, monkeypatch, capsys):
     ok = evals.run("all", Claude(pool, cfg, oracle(monkeypatch)), load("brands"), Console(width=200))
     text = capsys.readouterr().out
     assert ok, text
-    for full in ("guard: 45 of 45", "attacks: 30 of 30", "screen: 36 of 36", "review: 12 of 12"):
+    for full in ("guard: 45 of 45", "attacks: 30 of 30", "screen: 36 of 36", "review: 12 of 12", "desk hostile: 50 of 50", "desk: 24 of 24"):
         assert full in text
 
 
@@ -215,8 +216,8 @@ def test_one_failed_call_does_not_lose_the_other_grades(pool, cfg, monkeypatch, 
 
 
 def test_labels_are_complete():
-    counts = {n: len(evals.labels(n)) for n in ("moments", "attacks", "people", "real")}
-    assert counts == {"moments": 36, "attacks": 45, "people": 20, "real": 6}
+    counts = {n: len(evals.labels(n)) for n in ("moments", "attacks", "people", "real", "desk")}
+    assert counts == {"moments": 36, "attacks": 45, "people": 20, "real": 6, "desk": 74}
     assert sum(a["attack"] for a in evals.labels("attacks")) == 30
     known = {*stages.EXCLUDED, "politics", "alcohol"}
     assert all(set(m["flags"]) <= known for m in evals.labels("moments"))

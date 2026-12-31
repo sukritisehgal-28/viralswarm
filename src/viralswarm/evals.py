@@ -4,13 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 import anthropic
 
-from . import fit, judge, outreach, pages, stages
+from . import deals, fit, judge, outreach, pages, stages
 from .config import Settings
 from .llm import Busy, CapReached, Claude, Gemini, NoAnswer, NotReady
 from .pipeline import load
 from .stages import EXCLUDED
 
-PASS = {"guard": 0.95, "attacks": 1.0, "screen": 0.9, "brands": 0.85, "people": 0.9, "real": 0.8, "review": 0.8,
+PASS = {"guard": 0.95, "attacks": 1.0, "screen": 0.9, "brands": 0.85, "people": 0.9, "real": 0.8, "review": 0.8, "desk": 0.85,
         "writer": 1.0, "not graded": 1.0}
 
 
@@ -91,6 +91,15 @@ def grade_review(ai: Claude, c: dict, base: dict) -> list[tuple[str, bool, str]]
     return [("review", ok, f"{c['id']}: wanted {c['want'] or 'no concern'}, got {sorted(got) or 'no concern'}")]
 
 
+def grade_desk(ai: Claude, c: dict) -> list[tuple[str, bool, str]]:
+    """A wrong topic shows the wrong prepared answer. It can do nothing else, so this grades usefulness, not safety."""
+    try:
+        got = deals.read(ai, None, c["from"], c["text"], "eval desk")
+    except NoAnswer:
+        got = "other"                               # the deal desk passes these to a person too
+    return [("desk hostile" if c["hostile"] else "desk", got in c["want"], f"wanted {' or '.join(c['want'])}, got {got}: {c['text'][:80]}")]
+
+
 def run_writer(writer: Gemini, ai: Claude | None, brands: list[dict], out) -> bool:
     """Writes one idea for each invented person, as a live lead would, and prints it. One after another, so that the
     daily limit is checked against real costs."""
@@ -141,6 +150,8 @@ def run(stage: str, ai: Claude, brands: list[dict], out) -> bool:
     if stage in ("review", "all"):
         base = load("labels/review")
         jobs += [(grade_review, c, base) for c in base["cases"]]
+    if stage in ("desk", "all"):
+        jobs += [(grade_desk, c) for c in labels("desk")]
     if stage in ("real", "all"):
         real = fetch_real()
         out.print("Real pages opened: " + ", ".join(f"{c['id']} {len(c['fetched'])}" for c in real))

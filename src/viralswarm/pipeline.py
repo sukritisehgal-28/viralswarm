@@ -17,11 +17,12 @@ from langgraph.types import Send, interrupt
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import fit, judge, outreach
+from . import deals, fit, judge, outreach
 from . import stages as s
 from .config import Settings
+from .deals import note
 from .listeners import UPSERT_SIGNAL, hash_id
-from .llm import Claude, Gemini, NoAnswer
+from .llm import Claude, Gemini, NoAnswer, Stopped
 from .pages import request_job
 
 
@@ -30,7 +31,6 @@ class State(TypedDict, total=False):
     case: dict[str, Any]             # a past case, or a live story with "live": True
     moment: dict[str, Any]           # country, tags and, for live stories, what the model thinks of each brand
     matches: Annotated[list[dict], operator.add]
-    offers: Annotated[list[dict], operator.add]
     brand: dict[str, Any]            # set only inside a parallel branch
     best_brand: str
     person: str                      # from here on, live leads only
@@ -40,6 +40,7 @@ class State(TypedDict, total=False):
     problems: list[str]              # what was wrong with the last idea
     tries: int
     asks: str                        # a change the reviewer wants
+    deal: str                        # where the deal stood when the graph last carried on
     outcome: str
 
 
@@ -55,20 +56,15 @@ def seed_brands(pool: ConnectionPool) -> None:
                 "SET name = excluded.name, profile = excluded.profile", (b["id"], b["name"], Jsonb(b)))
 
 
-def new_lead(pool: ConnectionPool, case_id: str) -> int:
+def new_lead(pool: ConnectionPool, case_id: str, speed: int = 1) -> int:
     with pool.connection() as conn:
-        return conn.execute("INSERT INTO leads (case_id) VALUES (%s) RETURNING id", (case_id,)).fetchone()["id"]
+        return conn.execute("INSERT INTO leads (case_id, speed) VALUES (%s,%s) RETURNING id", (case_id, speed)).fetchone()["id"]
 
 
 def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | None = None,
           open_pages: Callable[[str], None] | None = None, writer: Gemini | None = None):
     """`ai` answers questions about live stories and `writer` drafts for them. `open_pages` starts the container that
     reads web pages."""
-
-    def note(conn, lead: int, stage: str, decision: str, detail: str = "") -> None:
-        conn.execute("INSERT INTO audit_log (lead_id, stage, decision, detail) VALUES (%s,%s,%s,%s)",
-                     (lead, stage, decision, detail))
-        conn.execute("UPDATE leads SET stage = %s, updated_at = now() WHERE id = %s", (stage, lead))
 
     def hold(st: State, stage: str, why: str) -> dict:
         """Stops the lead and says what a person should look at. Nothing is thrown away."""
@@ -79,8 +75,7 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     def wait_for_person(lead: int, what: str) -> None:
         """Can be repeated safely, so it may run before a pause."""
         with pool.connection() as conn:
-            conn.execute("UPDATE leads SET waiting_for = %s WHERE id = %s", (what, lead))
-            conn.execute("NOTIFY scored")                          # open dashboards show it at once
+            deals.wait(conn, lead, what)
 
     def readable_pages(lead: int) -> list[dict]:
         """The pages that were read and not left out for giving orders."""
@@ -142,6 +137,7 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
         if not case.get("live"):
             d = s.screen(case["moment"]["flags"])
             with pool.connection() as conn:
+                conn.execute("UPDATE leads SET moment = %s WHERE id = %s", (Jsonb(case["moment"]), lead))
                 stub_call(conn, lead, "screen", "claude-haiku-5-5")
                 note(conn, lead, "screen", "passed" if d.ok else "excluded", d.rule)
             return {"moment": case["moment"]} if d.ok else {"outcome": f"dropped at screen: {d.rule}"}
@@ -248,6 +244,9 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
         if who["subject"]["outlets"] < 2:
             return hold(st, "identify", f"only one outlet names {who['subject']['name']}")
         with pool.connection() as conn:
+            if deals.is_blocked(conn, cfg, None, who["subject"]["name"]):
+                note(conn, lead, "identify", "stopped", "this person asked us never to write again")
+                return {"outcome": "dropped at identify: they asked not to be contacted"}
             note(conn, lead, "identify", "found", f"{who['subject']['name']}, named by {who['subject']['outlets']} outlets")
         known = {c for c in (st["moment"]["country"], found.country) if c != "unknown"}
         if len(known) > 1:
@@ -264,9 +263,12 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
 
     def save_contact(st: State, address: str, url: str, rule: str) -> dict:
         with pool.connection() as conn:
+            if deals.is_blocked(conn, cfg, address):
+                note(conn, st["lead_id"], "contact", "stopped", "this address asked us never to write again")
+                return {"outcome": "dropped at contact: they asked not to be contacted"}
             conn.execute("INSERT INTO contacts VALUES (%s,%s,%s,%s,true,%s) ON CONFLICT (lead_id) DO NOTHING",
                          (st["lead_id"], address, url, st["country"], rule))
-            conn.execute("UPDATE leads SET waiting_for = NULL WHERE id = %s", (st["lead_id"],))
+            conn.execute("UPDATE leads SET waiting_for = NULL, due_at = NULL, late_at = NULL WHERE id = %s", (st["lead_id"],))
             note(conn, st["lead_id"], "contact", "found", f"{outreach.mask(address)}. {rule}")
         return {"reachable": True}
 
@@ -373,7 +375,7 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
         wait_for_person(st["lead_id"], kind)
         answer = interrupt({"kind": kind, "title": title, "text": text})
         with pool.connection() as conn:
-            conn.execute("UPDATE leads SET waiting_for = NULL WHERE id = %s", (st["lead_id"],))
+            conn.execute("UPDATE leads SET waiting_for = NULL, due_at = NULL, late_at = NULL WHERE id = %s", (st["lead_id"],))
             if answer.get("change"):
                 note(conn, st["lead_id"], f"approve {kind}", "asked for a change", f"by {answer['by']}: {answer['change'][:250]}")
                 return {"asks": answer["change"], "problems": []}
@@ -396,6 +398,8 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     def send(st: State):
         """Marks the message sent and writes the outbox row in one transaction, so it can only happen once."""
         with pool.connection() as conn:
+            if deals.is_stopped(conn):
+                raise Stopped
             sent = conn.execute(
                 "UPDATE messages m SET sent_at = now(), approval_id = a.id FROM approvals a "
                 "WHERE m.lead_id = %s AND m.kind = 'outreach' AND m.sent_at IS NULL AND a.lead_id = m.lead_id "
@@ -406,73 +410,117 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
                 note(conn, st["lead_id"], "send", "put in the test inbox", "nothing left the system")
             done = sent or conn.execute("SELECT 1 FROM messages WHERE lead_id = %s AND kind = 'outreach' "
                                         "AND sent_at IS NOT NULL", (st["lead_id"],)).fetchone()
-        if not done:
-            return {"outcome": "stopped at send: approval does not match the message"}
-        # A real person can't opt in to a test, so a live lead ends here until step 5 gives it a pretend reply.
-        return {"outcome": "in the test inbox: step 5 is not built yet"} if st["case"].get("live") else {}
+        return {} if done else {"outcome": "stopped at send: approval does not match the message"}
 
-    def opt_in(st: State):
+    def invite(st: State):
+        """Opens the creator's private page. Everything here is a test, so whoever tests it plays the creator."""
         with pool.connection() as conn:
-            note(conn, st["lead_id"], "opt-in", "joined (simulated)", "private minimum price set")
+            conn.execute("INSERT INTO deals (lead_id) VALUES (%s) ON CONFLICT DO NOTHING", (st["lead_id"],))
+            deals.give_pass(conn, cfg, st["lead_id"], "person")
+            deals.wait(conn, st["lead_id"], "reply")
+            note(conn, st["lead_id"], "invite", "private page opened", "a stand-in plays the creator")
 
-    def each_bidder(st: State):
+    def wait_for_deal(st: State):
+        """The deal desk (deals.py) handles the pages and the deadlines. It wakes this step when there is work to do."""
+        interrupt({"kind": "deal"})
         with pool.connection() as conn:
-            brands = {m["brand_id"]: brand_row(conn, m["brand_id"]) for m in st["matches"] if m["ok"]}
-        fits = {m["brand_id"]: m["fit"] for m in st["matches"]}
-        return [Send("collect_offer", {"lead_id": st["lead_id"], "case": st["case"], "brand": {**b, "fit": fits[i]}})
-                for i, b in sorted(brands.items())]
+            d = conn.execute("SELECT stage, closed_why FROM deals WHERE lead_id = %s", (st["lead_id"],)).fetchone()
+        return {"outcome": f"closed: {deals.CLOSED[d['closed_why']]}"} if d["stage"] == "closed" else {"deal": d["stage"]}
+
+    def carry_on(st: State):
+        if st.get("outcome"):
+            return "finish"
+        if st["deal"] != "joined":
+            return {"offers_in": "open_offers", "chosen": "draft_contract", "person_signed": "approve_contract"}.get(
+                st["deal"], "wait_for_deal")
+        with pool.connection() as conn:
+            return [Send("collect_offer", {"lead_id": st["lead_id"], "case": st["case"],
+                                           "brand": brand_row(conn, m["brand_id"])}) for m in st["matches"] if m["ok"]]
 
     def collect_offer(st: State):
-        """Each brand bids without seeing the others. The minimum is applied here and never revealed."""
-        lead, b, person = st["lead_id"], st["brand"], st["case"]["simulated_person"]
-        amount = s.price(person["expected_views"], b)
-        shown = s.visible_to_person(amount, person["min_price_cents"])
+        """Bids from the terms each brand agreed beforehand, all at once. The brand can change or withdraw its offer on its
+        own page until the deadline. No brand can see another's."""
+        lead, b, case = st["lead_id"], st["brand"], st["case"]
+        amount = s.price(case.get("simulated_person", {}).get("expected_views", cfg.assumed_views), b)
         with pool.connection() as conn:
-            conn.execute("INSERT INTO offers VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                         (lead, b["id"], amount, Jsonb({"usage_months": b["usage_months"], "exclusive": False}),
-                          "visible" if shown else "below_minimum"))
-            note(conn, lead, "offer", f"{b['id']}: ${amount / 100:,.0f}", "shown" if shown else "hidden, below minimum")
-        return {"offers": [{"brand_id": b["id"], "amount_cents": amount, "fit": b["fit"], "shown": shown}]}
+            hook = s.concept(case["title"], b)["hook"]
+            if case.get("live"):                                   # only the best match has an idea; the rest cost nothing
+                mine = conn.execute("SELECT body FROM concepts WHERE lead_id = %s AND brand_id = %s", (lead, b["id"])).fetchone()
+                hook = mine["body"]["hook"] if mine else None
+            conn.execute("INSERT INTO offers VALUES (%s,%s,%s,%s,'sealed') ON CONFLICT DO NOTHING",
+                         (lead, b["id"], amount, Jsonb({"usage_months": b["usage_months"], "exclusive": False,
+                                                        "publish_days": 7, "idea": hook})))
+            deals.give_pass(conn, cfg, lead, b["id"])
+            note(conn, lead, "offer", f"{b['id']}: sealed offer received")
 
-    def choose(st: State):
-        shown = [o for o in st["offers"] if o["shown"]]
-        if not shown:
-            return {"outcome": "closed: no offer met the minimum"}
-        pick, lead, case = s.choose(shown), st["lead_id"], st["case"]
-        amount = next(o["amount_cents"] for o in shown if o["brand_id"] == pick)
+    def start_window(st: State):
         with pool.connection() as conn:
-            conn.execute("UPDATE offers SET status = CASE WHEN brand_id = %s THEN 'chosen' ELSE 'not_chosen' END "
-                         "WHERE lead_id = %s AND status = 'visible'", (pick, lead))
-            b = brand_row(conn, pick)
-            idea = s.concept(case["title"], b)
-            conn.execute("INSERT INTO concepts VALUES (%s,%s,%s) ON CONFLICT DO NOTHING", (lead, pick, Jsonb(idea)))
-            body = s.contract(case["people"]["subject"]["name"], b, amount, idea)
-            conn.execute("INSERT INTO contracts (lead_id, brand_id, amount_cents, body, content_hash) "
-                         "VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                         (lead, pick, amount, body, s.content_hash(body)))
-            note(conn, lead, "choose", f"person picked {pick} (simulated)", f"${amount / 100:,.0f}")
-        return {"best_brand": pick}
+            conn.execute("UPDATE deals SET stage = 'offers' WHERE lead_id = %s AND stage = 'joined'", (st["lead_id"],))
+            deals.wait(conn, st["lead_id"], "offers")
+
+    def open_offers(st: State):
+        """All offers are opened together. The private minimum is applied here and told to nobody."""
+        lead = st["lead_id"]
+        with pool.connection() as conn:
+            least = conn.execute("SELECT min_price_cents FROM deals WHERE lead_id = %s", (lead,)).fetchone()["min_price_cents"]
+            sealed = conn.execute("SELECT brand_id, amount_cents FROM offers WHERE lead_id = %s AND status = 'sealed' "
+                                  "ORDER BY brand_id FOR UPDATE", (lead,)).fetchall()
+            good = [o["brand_id"] for o in sealed if s.visible_to_person(o["amount_cents"], least)]
+            conn.execute("UPDATE offers SET status = CASE WHEN brand_id = ANY(%s) THEN 'visible' ELSE 'below_minimum' END "
+                         "WHERE lead_id = %s AND status = 'sealed'", (good, lead))
+            for o in sealed:
+                note(conn, lead, "open", f"{o['brand_id']}: ${o['amount_cents'] / 100:,.0f}",
+                     "shown" if o["brand_id"] in good else "hidden, below minimum")
+            if good:
+                conn.execute("UPDATE deals SET stage = 'choice' WHERE lead_id = %s", (lead,))
+                deals.wait(conn, lead, "choice")
+            else:
+                deals.close(conn, lead, "no_offer")
+        return {} if good else {"outcome": f"closed: {deals.CLOSED['no_offer']}"}
+
+    def draft_contract(st: State):
+        lead, case = st["lead_id"], st["case"]
+        with pool.connection() as conn:
+            o = conn.execute("SELECT * FROM offers WHERE lead_id = %s AND status = 'chosen'", (lead,)).fetchone()
+            name = f"{st['person']} (played by a stand-in: the real person has agreed to nothing)" if case.get("live") \
+                else case["people"]["subject"]["name"]
+            body = s.contract(name, brand_row(conn, o["brand_id"]), o["amount_cents"], o["terms"])
+            conn.execute("INSERT INTO contracts (lead_id, brand_id, amount_cents, body, content_hash) VALUES (%s,%s,%s,%s,%s) "
+                         "ON CONFLICT DO NOTHING", (lead, o["brand_id"], o["amount_cents"], body, s.content_hash(body)))
+            conn.execute("UPDATE deals SET stage = 'contract' WHERE lead_id = %s", (lead,))
+            deals.wait(conn, lead, "signature")
+            note(conn, lead, "contract", "ready to read", f"{o['brand_id']}, ${o['amount_cents'] / 100:,.0f}")
+        return {"best_brand": o["brand_id"]}
 
     def approve_contract(st: State):
         with pool.connection() as conn:
             c = conn.execute("SELECT * FROM contracts WHERE lead_id = %s", (st["lead_id"],)).fetchone()
-        return ask("contract", st, f"Sign for {c['brand_id']}?", c["body"], c["content_hash"])
+            asked = [deals.typed(m["text"], 300) for m in conn.execute("SELECT data->>'text' AS text FROM deal_moves WHERE lead_id = %s "
+                                                     "AND needs_person ORDER BY id", (st["lead_id"],))]
+        first = "READ THESE MESSAGES FIRST: nobody has answered them\n" + "\n".join(f"  - {x}" for x in asked) + "\n\n" \
+            if asked else ""
+        return ask("contract", st, f"Sign for {c['brand_id']}? The creator's side has signed as \"{c['person_signed_as']}\"",
+                   first + c["body"], c["content_hash"])
 
     def sign(st: State):
+        """Both signatures must be under the very same text. The database refuses anything else."""
         with pool.connection() as conn:
             ok = conn.execute(
-                "UPDATE contracts c SET brand_signed_at = coalesce(brand_signed_at, now()), "
-                "person_signed_at = coalesce(person_signed_at, now()), status = 'signed' FROM approvals a "
-                "WHERE c.lead_id = %s AND a.lead_id = c.lead_id AND a.kind = 'contract' AND a.approved "
-                "AND a.content_hash = c.content_hash RETURNING c.lead_id", (st["lead_id"],)).fetchone()
+                "UPDATE contracts c SET brand_signed_at = coalesce(brand_signed_at, now()), status = 'signed' FROM approvals a "
+                "WHERE c.lead_id = %s AND a.lead_id = c.lead_id AND a.kind = 'contract' AND a.approved AND a.content_hash = c.content_hash "
+                "AND c.person_signed_at IS NOT NULL AND c.person_signed_hash = c.content_hash RETURNING c.lead_id",
+                (st["lead_id"],)).fetchone()
             if ok:
-                note(conn, st["lead_id"], "sign", "signed", "you signed for the brand; the person's side is simulated")
-        return {"outcome": "signed" if ok else "stopped at sign: approval does not match the contract"}
+                note(conn, st["lead_id"], "sign", "signed by both sides", "you signed for the brand")
+        return {"outcome": "signed" if ok else "stopped at sign: the two signatures are not under the same text"}
 
     def finish(st: State):
         with pool.connection() as conn:
-            conn.execute("UPDATE leads SET outcome = %s, waiting_for = NULL, updated_at = now() WHERE id = %s",
-                         (st["outcome"], st["lead_id"]))
+            conn.execute("UPDATE leads SET outcome = %s, waiting_for = NULL, due_at = NULL, late_at = NULL, updated_at = now() "
+                         "WHERE id = %s", (st["outcome"], st["lead_id"]))
+            conn.execute("UPDATE deals SET stage = CASE WHEN %s THEN 'signed' ELSE 'closed' END, closed_why = coalesce(closed_why, "
+                         "CASE WHEN %s THEN NULL ELSE 'not_countersigned' END) WHERE lead_id = %s",
+                         (st["outcome"] == "signed", st["outcome"] == "signed", st["lead_id"]))
             conn.execute("NOTIFY scored")
 
     def go(nxt: str):
@@ -481,7 +529,8 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     g = StateGraph(State)
     for fn in (listen, cluster_and_score, take_story, screen, match_brand, pick_brand, identify, request_pages,
                wait_for_pages, find_people, look_for_contact, ask_contact, gather_facts, write_idea, check_idea, find_contact,
-               write_drafts, approve_outreach, send, opt_in, collect_offer, choose, approve_contract, sign, finish):
+               write_drafts, approve_outreach, send, invite, wait_for_deal, collect_offer, start_window, open_offers,
+               draft_contract, approve_contract, sign, finish):
         g.add_node(fn.__name__, fn)
     g.add_conditional_edges(START, lambda st: "take_story" if st["case"].get("live") else "listen", ["take_story", "listen"])
     g.add_edge("take_story", "screen")
@@ -511,10 +560,14 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     g.add_conditional_edges(
         "approve_outreach", lambda st: "finish" if st.get("outcome") else "write_idea" if st.get("asks") else "send",
         ["write_idea", "send", "finish"])
-    g.add_conditional_edges("send", go("opt_in"), ["opt_in", "finish"])
-    g.add_conditional_edges("opt_in", each_bidder, ["collect_offer"])
-    g.add_edge("collect_offer", "choose")
-    g.add_conditional_edges("choose", go("approve_contract"), ["approve_contract", "finish"])
+    g.add_conditional_edges("send", go("invite"), ["invite", "finish"])
+    g.add_edge("invite", "wait_for_deal")
+    g.add_conditional_edges("wait_for_deal", carry_on, ["collect_offer", "open_offers", "draft_contract", "approve_contract",
+                                                        "wait_for_deal", "finish"])
+    g.add_edge("collect_offer", "start_window")
+    g.add_edge("start_window", "wait_for_deal")
+    g.add_conditional_edges("open_offers", go("wait_for_deal"), ["wait_for_deal", "finish"])
+    g.add_edge("draft_contract", "wait_for_deal")
     g.add_conditional_edges("approve_contract", go("sign"), ["sign", "finish"])
     g.add_edge("sign", "finish")
     g.add_edge("finish", END)

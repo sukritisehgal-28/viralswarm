@@ -8,6 +8,9 @@
 !src/**
 !tests
 !tests/**
+!scripts
+scripts/*
+!scripts/test.sh
 !web
 !web/**
 **/__pycache__

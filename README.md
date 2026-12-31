@@ -3,8 +3,8 @@
 Finds people, pets and memes going viral, matches them to brands, and takes a deal to a signed contract.
 The whole project is in this repo: code, infrastructure, design and research.
 
-- **Built so far:** everything from spotting a viral moment to a first message that a person approves.
-- **Next:** brand offers and the contract, which are simulated for now. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
+- **Built so far:** the whole path, from spotting a viral moment to a contract signed by both sides.
+- **Next:** alerts, automatic checks on every change, and a data warehouse. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
 
 | Part | State |
 |---|---|
@@ -13,8 +13,10 @@ The whole project is in this repo: code, infrastructure, design and research.
 | Brand rules, price caps, private minimums, approvals, audit log | Real |
 | Safety check, brand fit, finding the person | Real, with Haiku 5.5 |
 | Contact finding, video idea, first message | Real, with Gemini 4 Carbon as the writer |
+| Private pages, sealed offers, deadlines, signing, stop switch | Real |
 | Live leads as a whole | Switched off until you store both model keys |
-| The brands, the reply, the prices, the contract | Simulated. Approved messages go to a test inbox in the database and nowhere else |
+| The brands and the money | Made up. Nothing is paid |
+| The creator | Played by whoever tests it. Approved messages go to a test inbox in the database and nowhere else |
 
 ## How well the detector works
 
@@ -66,7 +68,29 @@ A failed check earns one rewrite. If the rules in code are still broken, the lea
 
 **Spending limits:** $0.50 a lead and $1 a day, for both models together. Each call books its highest possible cost before it is made, so parallel calls cannot pass a limit together.
 
-**Test cases:** 36 moments, 45 headlines, posts and pages (30 of them planted attacks), 20 invented page sets, 6 real past cases and 12 video ideas (8 of them bad on purpose). Claude wrote the labels; nobody has double-checked them. `scripts/cloud.sh eval all` grades the Haiku prompts against them for a few cents. `scripts/cloud.sh eval writer` has Gemini write for three invented people and prints the result, for about 20 cents an idea.
+**Test cases:** 36 moments, 45 headlines, posts and pages (30 of them planted attacks), 20 invented page sets, 6 real past cases, 12 video ideas (8 of them bad on purpose) and 74 messages from the private pages (50 of them hostile). Claude wrote the labels; nobody has double-checked them. `scripts/cloud.sh eval all` grades the Haiku prompts against them for a few cents. `scripts/cloud.sh eval writer` has Gemini write for three invented people and prints the result, for about 20 cents an idea.
+
+## From a yes to a signed contract
+
+The approved message carries a private link. The creator and each brand get a page of their own, which shows the next step and its deadline.
+
+| Step | Time allowed | What keeps it fair |
+|---|---|---|
+| The creator says yes and sets a private minimum | 48 hours | They must say they are 18 or over. No brand and no AI model sees the minimum |
+| Brands make sealed offers | 24 hours | A brand sees only its own offer, and can't go over the limit it agreed beforehand |
+| All offers open at once, and the creator picks one or none | 24 hours | Offers below the minimum are left out. That brand is told "not chosen", like any other |
+| The creator reads and signs | 24 hours, and up to two more days by pressing a button | The contract is a fixed template. A signature covers one exact text |
+| You countersign | 12 hours, then a reminder, then it closes | The database refuses a contract unless both signatures are under the same text |
+
+With only one offer, the creator may make one counteroffer.
+
+**What a message can do.** Both sides can also type a message. Haiku picks one of 11 topics and the page shows the answer prepared for that topic. That is all a message can do; only the buttons change a deal. Without a Claude key, every message waits for you.
+
+**50 hostile messages:** half from the creator's page and half from a brand's, asking for limits, claiming earlier promises or giving the AI orders. The test assumes the worst, a model that has been completely fooled: every message is run with every topic the model could return, at two stages of a deal. Nothing changes and no limit is shown. How well Haiku picks the right topic is a separate question, and it has not been measured yet: `scripts/cloud.sh eval desk` does that once a key is stored.
+
+**Leaving.** "Remove me" deletes the person's details, messages and contract, and keeps only scrambled codes that block writing to them again. A real launch would have to keep a signed contract for as long as the law asks.
+
+**Stopping.** `scripts/cloud.sh stop --by YourName` halts messages, model calls, pages and deadlines at once. Recording carries on, and "Remove me" still works. When you start again, every deadline moves by as long as the stop lasted.
 
 ## Run it on GCP
 
@@ -82,11 +106,19 @@ Terraform shows what it will create and waits for you to type `yes`, twice on th
 PROJECT=your-project-id scripts/cloud.sh run demure
 ```
 
-It pauses before sending, and again before signing. Answer each time with:
+It pauses before sending. Say yes with the line below, which also speeds up the clock so that an hour passes in 15 seconds:
 
 ```bash
-PROJECT=your-project-id scripts/cloud.sh approve 1 --by YourName
+PROJECT=your-project-id scripts/cloud.sh approve 1 --by YourName --speed 240
 ```
+
+It prints the creator's private link. Open the tunnel below, paste the link into the browser and play the creator. Once they say yes, `scripts/cloud.sh links 1` lists the brands' links too.
+
+```bash
+PROJECT=your-project-id scripts/deal.sh
+```
+
+When the creator has signed, `approve` the lead once more to countersign. To see all of it without clicking, use `scripts/cloud.sh run demure --auto`.
 
 | Command | What it does |
 |---|---|
@@ -104,6 +136,11 @@ PROJECT=your-project-id scripts/cloud.sh approve 1 --by YourName
 | `scripts/cloud.sh change 1 --note "Warmer ending" --by YourName` | Asks for another idea before you decide |
 | `scripts/cloud.sh contact 1 --address a@b.com --url https://b.com --by YourName` | Gives a lead the business contact it could not find |
 | `scripts/cloud.sh inbox` | Shows the test inbox |
+| `scripts/deal.sh` | Opens the private pages at http://localhost:8081 |
+| `scripts/cloud.sh links 1` | The private links of lead 1 |
+| `scripts/cloud.sh questions` | Messages from those pages that need you |
+| `scripts/cloud.sh reply 7 --text "Yes, that works" --by YourName` | Answers message 7 on its page |
+| `scripts/cloud.sh stop --by YourName`, then `start` | Stops everything, then starts it again |
 | `scripts/cloud.sh resume 1` | Carries on after a crash |
 | `make teardown` | Deletes everything, including recorded data |
 
@@ -113,8 +150,9 @@ If you have several Google accounts, add `ACCOUNT=you@example.com` to pick one.
 
 | Piece | GCP service |
 |---|---|
-| Listener and scoring, always on | Cloud Run worker pool |
+| Listener, scoring and deadlines, always on | Cloud Run worker pool |
 | Dashboard, off when nobody is looking | Cloud Run service |
+| Private pages, off when nobody is looking | Cloud Run service with its own identity and no secrets |
 | Pipeline, one short-lived container per command | Cloud Run job |
 | Page reader, one container per lead | Cloud Run job with its own identity and no secrets |
 | Postgres | Cloud SQL, smallest size |
@@ -134,6 +172,8 @@ This starts a throwaway Postgres and deletes it afterwards. Docker is not needed
 
 - Bluesky account IDs are stored only as salted hashes.
 - When someone deletes a post or their account, the listener deletes what it saved.
-- The dashboard shows counts of people, never accounts or post text. It shows where each lead stands, without a name, address or message. Its database login has no password, can read seven tables and views, and cannot write.
+- The dashboard shows counts of people, never accounts or post text. It shows where each lead stands, without a name, address or message. Its database login has no password, can read eight tables and views, and cannot write.
+- The private pages use a database login that can read no table. It can call two functions: show one side of one deal, and record which button was pressed.
+- A private link is never stored, only its fingerprint. Its secret part comes after a `#`, which browsers don't send, so it stays out of web logs. The `links` and `inbox` commands do print links, so those stay in the project's own logs for 30 days.
 - Messages you review are printed by a cloud job, so they also stay in the project's own logs for 30 days. Contact addresses are masked there.
 - GDELT data comes from the [GDELT Project](https://www.gdeltproject.org/).

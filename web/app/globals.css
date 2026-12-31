@@ -109,3 +109,48 @@ tr.more p { margin: 0 0 6px; } tr.more ul { margin: 0; padding-left: 18px; }
   thead th { white-space: normal; } th.n, td.n { padding-left: 4px; }
   .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+.under { display: block; }
+
+/* The private page: one thing to do at a time, readable on a phone. */
+.deal { font-size: 17px; line-height: 1.55; }
+.deal .test { margin: 0; padding: 8px 16px; background: var(--text-primary); color: var(--page); font-size: 14px; text-align: center; }
+.deal main { max-width: 640px; padding: 28px 20px 72px; gap: 20px; outline: none; }
+.deal main > *, .deal form > *, .deal article > * { margin: 0; }
+.deal h1 { font-size: clamp(27px, 6vw, 36px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.deal h2 { font-size: 18px; }
+.deal .sub, .deal .wrong { font-size: 15px; }
+.deal .wrong { color: var(--bad); }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0; list-style: none; font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
+.steps li { border-top: 4px solid var(--rule); padding-top: 6px; }
+.steps li.done { border-color: var(--good); }
+.steps li[aria-current] { border-color: var(--series-1); color: var(--text-primary); font-weight: 600; }
+.due { display: grid; font-size: 15px; color: var(--text-secondary); }
+.due b { font-size: 20px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.answer { background: var(--wash); padding: 12px 16px; border-radius: 6px; }
+.deal blockquote { border-left: 3px solid var(--series-1); padding: 2px 0 2px 16px; }
+.deal blockquote p { margin: 0 0 4px; font-size: 19px; } .deal blockquote footer { font-size: 15px; }
+.deal form { display: grid; gap: 10px; justify-items: start; }
+.deal label { font-weight: 600; }
+.deal .tick { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 400; cursor: pointer; }
+.deal .tick input { width: 22px; height: 22px; accent-color: var(--series-1); }
+.amount { display: flex; align-items: center; background: var(--surface-1); border: 1px solid var(--text-secondary); border-radius: 6px; padding-left: 14px; font-size: 22px; }
+.amount input { width: 9ch; border: 0; background: none; padding: 9px 12px 9px 6px; font-variant-numeric: tabular-nums; }
+.amount:focus-within { outline: 2px solid var(--series-1); outline-offset: 1px; } .amount input:focus { outline: none; }
+.deal .line, .deal textarea { width: 100%; background: var(--surface-1); border: 1px solid var(--text-secondary); border-radius: 6px; padding: 10px 12px; resize: vertical; }
+.deal button { min-height: 46px; padding: 0 18px; border-radius: 6px; cursor: pointer; justify-self: start; }
+.deal .main:not(main) { background: #1d62b5; color: #fff; border: 1px solid #1d62b5; font-weight: 600; }
+.deal .quiet { background: none; border: 1px solid var(--text-secondary); }
+.deal button:disabled { opacity: .5; cursor: default; }
+.sure { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .sure p { flex: 1 1 100%; margin: 0; font-weight: 600; }
+.deal .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.offers { display: grid; gap: 14px; }
+.offers article { display: grid; gap: 10px; background: var(--surface-1); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; }
+.price { font-size: 38px; font-weight: 650; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.terms { padding-left: 18px; font-size: 16px; } .terms li { margin: 3px 0; }
+.paper { background: var(--surface-1); border: 1px solid var(--rule); border-radius: 6px; padding: 20px; font: 16px/1.6 Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask, .leave { border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 12px; justify-items: start; } .ask form { width: 100%; }
+.leave p { margin: 0; }
+.qa { display: grid; gap: 6px; width: 100%; } .qa p { margin: 0; padding: 10px 14px; border-radius: 8px; max-width: 90%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.qa p:first-child { background: var(--wash); justify-self: end; } .qa p:last-child { background: var(--surface-1); border: 1px solid var(--rule); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media print { .deal .test, .deal .steps, .deal .ask, .deal .leave, .deal button { display: none; } }

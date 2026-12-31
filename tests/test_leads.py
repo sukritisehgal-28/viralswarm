@@ -314,7 +314,7 @@ def test_nothing_is_sent_without_approval(swarm, pool):
     assert one(pool, "SELECT count(*) n FROM outbox")["n"] == 0
     assert messages(pool)[0]["recipient"] == "bookings@dolores.example"
     assert swarm.answer(YES)
-    assert swarm.outcome().startswith("in the test inbox")
+    assert (swarm.outcome(), swarm.waiting()) == (None, "reply")        # now the creator's page is open
     assert one(pool, "SELECT count(*) n FROM outbox")["n"] == 1
     assert one(pool, "SELECT approver FROM approvals")["approver"] == "tester"
 

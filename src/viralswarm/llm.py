@@ -30,6 +30,13 @@ class CapReached(Exception):
     """Spending has reached a limit. The lead waits; nothing is lost."""
 
 
+class Stopped(CapReached):
+    """You have stopped everything with `swarm stop`."""
+
+    def __init__(self):
+        super().__init__("a stop: everything is stopped until `swarm start`")
+
+
 class NotReady(Exception):
     """A model can't be used at all: no key, a key that was refused, or no credit left. No lead is to blame."""
 
@@ -53,6 +60,8 @@ class Ledger:
         """Counts the highest possible cost before the call, so parallel calls cannot pass a cap together."""
         with self.pool.connection() as conn:
             conn.execute("SELECT pg_advisory_xact_lock(727003)")
+            if conn.execute("SELECT EXISTS (SELECT 1 FROM stopped) AS yes").fetchone()["yes"]:
+                raise Stopped
             spent = conn.execute(
                 "SELECT coalesce(sum(cost_usd), 0)::float8 AS day, "
                 "coalesce(sum(cost_usd) FILTER (WHERE lead_id = %s), 0)::float8 AS lead FROM llm_calls "

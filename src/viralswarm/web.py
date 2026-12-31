@@ -65,6 +65,7 @@ class Hub:
                         return await (await conn.execute(sql)).fetchall()
                     data = {"type": "snapshot", "stories": await rows(STORIES), "videos": await rows(VIDEOS),
                             "totals": (await rows(TOTALS))[0], "leads": await rows(LEADS),
+                            "stopped": next(iter(await rows("SELECT * FROM dashboard_stopped")), None),
                             "run": next(iter(await rows("SELECT * FROM score_runs ORDER BY at DESC LIMIT 1")), None),
                             "sources": await rows("SELECT source, updated_at FROM listener_state ORDER BY source")}
                 self.latest = json.dumps(data, default=lambda o: o.isoformat() if hasattr(o, "isoformat") else float(o))

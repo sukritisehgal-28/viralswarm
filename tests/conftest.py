@@ -7,7 +7,7 @@ import psycopg
 import pytest
 from langgraph.checkpoint.postgres import PostgresSaver
 
-from viralswarm import judge, outreach, pipeline
+from viralswarm import deals, judge, outreach, pipeline
 from viralswarm.config import Settings
 from viralswarm.db import make_pool, migrate
 
@@ -83,14 +83,14 @@ class FakeAI:
     """Stands in for the Claude client. Records every request, and answers by which question is being asked."""
 
     def __init__(self, **answers):
-        self.answers = {"guard": {"attack": False, "quote": ""}, "review": {"concerns": []}, **answers}
+        self.answers = {"guard": {"attack": False, "quote": ""}, "review": {"concerns": []}, "desk": {"topic": "other"}, **answers}
         self.requests = []
         self.messages = self
 
     def create(self, **kw):
         self.requests.append(kw)
         kind = {judge.GUARD: "guard", judge.SCREEN: "screen", judge.PEOPLE: "people", outreach.FACTS: "facts",
-                outreach.REVIEW: "review"}[kw["system"]]
+                outreach.REVIEW: "review", deals.DESK: "desk"}[kw["system"]]
         a = self.answers[kind]
         a = a(kw["messages"][2]["content"][0]["content"]) if callable(a) else a
         if isinstance(a, Exception):

@@ -11,6 +11,8 @@ from pydantic import BaseModel
 
 EXCLUDED = ("minor", "tragedy", "crime", "health", "humiliation", "unnamed")
 FLOOR_CENTS = 30_000
+PRIVATE_LINK = "[your private link]"           # stands in a message until it is delivered, so no link is ever stored
+DISCLOSURE = "Paid partnership label on screen, plus 'ad' said out loud"          # never left to a model
 
 
 class Party(BaseModel):
@@ -78,7 +80,7 @@ def concept(title: str, brand: dict) -> dict:
         "shots": ["Deadpan opening line", "Everyday moment that suits the brand", "Callback to the catchphrase"],
         "brand_role": f"{brand['name']} is clearly visible, but never the punchline",
         "for_the_creator": "Keeps their voice, and they can veto any line",
-        "disclosure": "Paid partnership label, plus 'ad' said out loud",
+        "disclosure": DISCLOSURE,
     }
 
 
@@ -86,9 +88,10 @@ def outreach(person: str, title: str, brand: dict, idea: dict) -> tuple[str, str
     """Fixed template, for replays only. No price or limit is mentioned."""
     body = (
         f"Hi {person},\n\nWe loved {title}. {brand['name']} would like to make one paid video with you.\n\n"
-        f"The idea: {idea['hook']}. {idea['for_the_creator']}.\n\n"
+        f"The idea: {idea['hook']}. You keep your own voice, and you can veto any line.\n\n"
         "If you're interested, you set your own private minimum price and choose between offers. "
         "There's no exclusivity, and you'd have at least 24 hours with any contract.\n\n"
+        f"Say yes or no here: {PRIVATE_LINK}\n\n"
         "Reply STOP and we'll delete your details and never write again.\n\n[SIMULATED: not sent to anyone]"
     )
     return "A paid collab idea for you", body
@@ -111,17 +114,19 @@ def choose(offers: list[dict[str, Any]]) -> str:
     return max(offers, key=lambda o: (0.6 * o["fit"] + 0.4 * o["amount_cents"] / top, o["brand_id"]))["brand_id"]
 
 
-def contract(person: str, brand: dict, amount: int, idea: dict) -> str:
+def contract(person: str, brand: dict, amount: int, terms: dict) -> str:
     """Filled from a fixed template, never written by a model."""
+    months = terms["usage_months"]
+    idea = f"Concept: {terms['idea'].rstrip('.')}" if terms["idea"] else "The concept is agreed in writing before filming"
     return (
-        f"# Collaboration agreement (SIMULATED, not legally binding)\n\n"
+        f"Collaboration agreement (SIMULATED, not legally binding)\n\n"
         f"Between {brand['name']} and {person}\n\n"
-        f"1. Work: one short video. Concept: {idea['hook']}.\n"
+        f"1. Work: one short video, published within {terms['publish_days']} days of signing. {idea}.\n"
         f"2. Fee: ${amount / 100:,.2f}.\n"
-        f"3. Usage: the brand may use the video for {brand['usage_months']} month(s). No exclusivity.\n"
+        f"3. Usage: the brand may use the video for {months} month{'' if months == 1 else 's'}. No exclusivity.\n"
         f"4. Original clip: not included. It needs a separate licence from its rights holder.\n"
-        f"5. Disclosure: {idea['disclosure']}.\n"
+        f"5. Disclosure: {DISCLOSURE}.\n"
         f"6. Creative control: the creator may veto any line or shot.\n"
-        f"7. Review: at least 24 hours before signing, with an adviser if wanted.\n"
+        f"7. Time to read: at least 24 hours, up to two more days on request, and any adviser is welcome.\n"
         f"8. Nothing is binding until both sides sign.\n"
     )

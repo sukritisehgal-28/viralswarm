@@ -8,14 +8,18 @@ export type Story = {
 
 export type Video = { platform: string; url: string; people: number; recent: number; first_seen: string; made_at: string | null };
 
+/** The first three are yours. The others are the creator's or the brands'. */
+export type Wait = "contact" | "outreach" | "contract" | "reply" | "offers" | "choice" | "signature";
+
 export type Lead = {
-  id: number; title: string; simulated: boolean; stage: string; waiting_for: "contact" | "outreach" | "contract" | null;
-  outcome: string | null; updated_at: string; cost_usd: number;
+  id: number; title: string; simulated: boolean; stage: string; waiting_for: Wait | null;
+  outcome: string | null; updated_at: string; cost_usd: number; due_at: string | null; late: boolean; questions: number;
 };
 
 export type Snapshot = {
   type: "snapshot"; stories: Story[]; videos: Video[]; leads: Lead[];
   totals: { articles: number; shares: number; posts: number; recording_since: string | null; alarms: number; passed: number; gaps: number };
+  stopped: { at: string } | null;
   run: { at: string; baseline_days: number; took_ms: number; articles: number } | null;
   sources: { source: string; updated_at: string }[];
 };
@@ -37,3 +41,25 @@ export type Replay = Omit<CaseSummary, "alarms"> & {
   frames: [number, number, number, 0 | 1][][];  // one per hour: story, score, outlets, alarmed
   titles: Record<string, string>; case_ids: number[];
 };
+
+// ---------- The private page. Each side is sent only what it may know. ----------
+
+export type Terms = { usage_months: number; exclusive: boolean; publish_days: number; idea: string | null };
+type Shared = {
+  now: string; speed: number; stopped: boolean; due_at: string | null;
+  messages: { id: number; text: string; answer: string | null }[];
+  last: { id: number; kind: string; done: boolean; answer: string | null } | null;
+};
+export type PersonView = Shared & {
+  party: "person"; stage: "invited" | "joined" | "offers" | "offers_in" | "choice" | "chosen" | "contract" | "person_signed" | "signed" | "closed";
+  closed_why: string | null; minimum_cents: number | null; countered: boolean; more_time: number; hidden: number;
+  idea: { brand: string; hook: string } | null;
+  offers: { brand_id: string; brand: string; amount_cents: number; terms: Terms; chosen: boolean }[];
+  contract: { body: string; hash: string; signed_as: string | null } | null;
+};
+export type BrandView = Shared & {
+  party: "brand"; stage: "offers" | "waiting" | "over"; brand: string; signed: boolean;
+  card: { title: string | null; country: string | null };
+  offer: { amount_cents: number; terms: Terms; status: "sealed" | "withdrawn" | "chosen" | "not chosen" };
+};
+export type DealView = PersonView | BrandView;

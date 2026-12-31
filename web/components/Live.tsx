@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Lead, Snapshot, Story } from "@/lib/types";
-import { ago, HOUR, num, when } from "@/lib/time";
+import type { Lead, Snapshot, Story, Wait } from "@/lib/types";
+import { ago, HOUR, num, until, when } from "@/lib/time";
 
 function useLive() {
   const [data, setData] = useState<Snapshot | null>(null);
@@ -78,16 +78,21 @@ function Row({ s, now, latest }: { s: Story; now: number; latest: string }) {
   );
 }
 
-const needs = { contact: "Needs a business contact", outreach: "Message needs your yes", contract: "Contract needs your yes" };
+const needs: Record<Wait, string> = {
+  contact: "Needs a business contact", outreach: "Message needs your yes", contract: "Contract needs your yes",
+  reply: "Waiting for the creator's first answer", offers: "Sealed offers are coming in",
+  choice: "The creator is choosing", signature: "The creator is reading the contract",
+};
+const yours = (w: Wait) => w === "contact" || w === "outreach" || w === "contract";
 const working: Record<string, string> = {
   new: "Starting", listen: "Loading signals", score: "Safety check", screen: "Matching brands", match: "Finding the person",
   pages: "Reading news pages", guard: "Reading news pages", identify: "Looking for a contact", contact: "Collecting facts", facts: "Writing the idea",
-  check: "Rewriting the idea", draft: "Checking the draft", send: "In the test inbox", "opt-in": "Collecting offers", offer: "Collecting offers",
+  check: "Rewriting the idea", draft: "Checking the draft", send: "In the test inbox", "opt-in": "Collecting offers", offer: "Collecting offers", open: "Opening the offers", choose: "Writing the contract",
 };
 
 /** A lead is either waiting for a person, finished, or being worked on. */
 const where = (l: Lead) =>
-  l.waiting_for ? { key: "alarm", mark: "▲", text: needs[l.waiting_for] }
+  l.waiting_for ? { key: yours(l.waiting_for) ? "alarm" : "watching", mark: yours(l.waiting_for) ? "▲" : "○", text: needs[l.waiting_for] }
   : l.outcome ? { key: /^(signed|in the test inbox)/.test(l.outcome) ? "passed" : "watching",
       mark: /^(signed|in the test inbox)/.test(l.outcome) ? "✓" : "–", text: l.outcome.charAt(0).toUpperCase() + l.outcome.slice(1) }
   : { key: "watching", mark: "○", text: working[l.stage] ?? l.stage };
@@ -101,12 +106,14 @@ function Leads({ leads, now }: { leads: Lead[]; now: number }) {
         <div className="scroll"><table>
           <thead><tr><th className="n">Lead</th><th>Story</th><th>Where it stands</th><th className="n hide">AI cost</th><th className="hide">Last change</th></tr></thead>
           <tbody>{leads.map((l) => {
-            const w = where(l);
+            const w = where(l), clock = l.waiting_for && l.due_at;
             return (
               <tr key={l.id}>
                 <td className="n">{l.id}</td>
                 <td className="title">{l.title}{l.simulated && <small>Replay of a past case, simulated</small>}</td>
-                <td><span className={`chip wrap ${w.key}`}><span aria-hidden>{w.mark}</span> {w.text}</span></td>
+                <td><span className={`chip wrap ${w.key}`}><span aria-hidden>{w.mark}</span> {w.text}</span>
+                  {clock && <small className="under">{l.late ? `You are late. It closes itself, ${until(clock, now)}` : until(clock, now)}</small>}
+                  {l.questions > 0 && <small className="under">{l.questions === 1 ? "1 message needs" : `${l.questions} messages need`} a person</small>}</td>
                 <td className="n hide">{l.cost_usd >= 0.001 ? `$${l.cost_usd.toFixed(3)}` : l.cost_usd > 0 ? "Under $0.001" : "None"}</td>
                 <td className="hide nowrap">{ago(l.updated_at, now)}</td>
               </tr>);
@@ -129,7 +136,7 @@ export function Live() {
   if (connected) seen.current = true;
 
   if (!data) return <p className="empty">{seen.current ? "Connection lost. Trying again." : "Connecting to the recorder."}</p>;
-  const { totals: t, run, stories, videos, sources, leads } = data;
+  const { totals: t, run, stories, videos, sources, leads, stopped } = data;
   const newest = stories.reduce((m, s) => (s.last_seen > m ? s.last_seen : m), "");
   const stale = sources.filter((s) => now - Date.parse(s.updated_at) > (s.source === "gdelt" ? 60 : 25) * 60_000);
   return (
@@ -138,6 +145,7 @@ export function Live() {
         <span aria-hidden>{connected ? "●" : "○"}</span> {connected ? "Live" : "Reconnecting"}
         {run && <>. Stories last scored {ago(run.at, Math.max(now, Date.parse(run.at)))}.</>}
       </p>
+      {stopped && <p className="notice">You stopped everything {ago(stopped.at, now)}. No message, model or deadline runs until you start it again. Recording carries on.</p>}
       {stale.length > 0 && <p className="notice">No new data from {stale.map((s) => s.source).join(" and ")} for a while. Scores may be out of date.</p>}
       {run && run.baseline_days < 7 && (
         <p className="notice">Learning what a normal week looks like: {run.baseline_days} of 7 days. Alarms stay off until then.</p>

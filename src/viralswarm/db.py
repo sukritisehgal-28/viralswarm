@@ -42,10 +42,10 @@ def address(url: str) -> Callable[[], str]:
     return with_pass
 
 
-def grant_logins(url: str, dashboard: str, fetcher: str) -> None:
-    """Puts the two limited logins into the groups that migration 003 made. Does nothing when they aren't set."""
+def grant_logins(url: str, dashboard: str, fetcher: str, deal: str = "") -> None:
+    """Puts the limited logins into the groups that the migrations made. Does nothing when they aren't set."""
     with psycopg.connect(url) as conn:
-        for group, login in (("dashboard_reader", dashboard), ("page_fetcher", fetcher)):
+        for group, login in (("dashboard_reader", dashboard), ("page_fetcher", fetcher), ("deal_page", deal)):
             if login:
                 conn.execute(sql.SQL("GRANT {} TO {}").format(sql.Identifier(group), sql.Identifier(login)))
 
