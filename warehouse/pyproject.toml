@@ -1,0 +1,9 @@
+[project]
+name = "viralswarm-warehouse"
+version = "0.1.0"
+description = "Turns the swarm's events into tables you can ask questions of."
+requires-python = ">=3.13"
+dependencies = ["dbt-bigquery==1.12.5", "dbt-core==1.12.8"]
+
+[tool.uv]
+package = false

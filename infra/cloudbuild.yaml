@@ -13,12 +13,17 @@ steps:
       - |
         uv sync --frozen --quiet
         for i in $(seq 60); do (echo > /dev/tcp/pg/5432) 2>/dev/null && break; sleep 1; done; sleep 2
-        uv run ruff check src tests && scripts/test.sh
+        uv run ruff check src tests scripts && scripts/test.sh
   - id: image
     waitFor: ["-"]
     name: gcr.io/cloud-builders/docker
     env: [DOCKER_BUILDKIT=1]
     args: [build, -t, "$_IMAGE", .]
-images: ["$_IMAGE"]
+  - id: warehouse
+    waitFor: ["-"]
+    name: gcr.io/cloud-builders/docker
+    env: [DOCKER_BUILDKIT=1]
+    args: [build, -t, "$_WAREHOUSE", warehouse]
+images: ["$_IMAGE", "$_WAREHOUSE"]
 options:
   logging: CLOUD_LOGGING_ONLY

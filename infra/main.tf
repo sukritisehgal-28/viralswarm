@@ -57,6 +57,7 @@ resource "google_project_service" "api" {
   for_each = toset([
     "run.googleapis.com", "sqladmin.googleapis.com", "artifactregistry.googleapis.com",
     "cloudbuild.googleapis.com", "secretmanager.googleapis.com", "iam.googleapis.com", "bigquery.googleapis.com",
+    "pubsub.googleapis.com", "cloudscheduler.googleapis.com", "monitoring.googleapis.com", "logging.googleapis.com",
   ])
   service            = each.key
   disable_on_destroy = false
@@ -65,6 +66,7 @@ resource "google_project_service" "api" {
 # A service that was just switched on can refuse calls for a short while.
 resource "time_sleep" "apis_ready" {
   create_duration = "60s"
+  triggers        = { services = join(" ", keys(google_project_service.api)) }
   depends_on      = [google_project_service.api]
 }
 
@@ -290,6 +292,7 @@ resource "google_cloud_run_v2_worker_pool" "listener" {
           CLAUDE_READY    = var.claude_ready
           GEMINI_READY    = var.gemini_ready
           PIPELINE_JOB    = "${local.jobs}/swarm"
+          EVENTS_TOPIC    = google_pubsub_topic.events.id
           DASHBOARD_LOGIN = google_sql_user.limited["web"].name
           FETCHER_LOGIN   = google_sql_user.limited["pages"].name
           DEAL_LOGIN      = google_sql_user.limited["deal"].name
@@ -307,7 +310,7 @@ resource "google_cloud_run_v2_worker_pool" "listener" {
   }
   depends_on = [
     google_secret_manager_secret_version.database_url, google_secret_manager_secret_version.author_salt,
-    google_secret_manager_secret_iam_member.app, google_project_iam_member.app_sql,
+    google_secret_manager_secret_iam_member.app, google_project_iam_member.app_sql, google_pubsub_topic_iam_member.app_publishes,
   ]
 }
 

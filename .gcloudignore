@@ -14,6 +14,14 @@ scripts/*
 !scripts/proof.py
 !web
 !web/**
+!warehouse
+!warehouse/**
+warehouse/.venv
+warehouse/.venv/**
+warehouse/target
+warehouse/target/**
+warehouse/logs
+warehouse/logs/**
 **/__pycache__
 **/__pycache__/**
 web/node_modules

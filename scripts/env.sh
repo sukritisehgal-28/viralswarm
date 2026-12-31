@@ -11,3 +11,20 @@ tf() {
 # Tells Terraform which model keys are stored. Both settings go in every apply, or one would switch the other off.
 has_key() { [ -n "$(gc secrets versions list "swarm-$1-key" --filter state=ENABLED --limit 1 --format 'value(name)' 2>/dev/null)" ] && echo true || echo false; }
 keys() { echo "-var claude_ready=$(has_key anthropic) -var gemini_ready=$(has_key gemini)"; }
+# Starts a Cloud Run job, waits for it and prints what it said:  run_job NAME [settings for this run]
+run_job() {
+  job="$1"; shift
+  # The run's name is needed even when it fails, because its output says why.
+  exe="$(gc run jobs execute "$job" --region "$REGION" "$@" --async --format 'value(metadata.name)' 2>/dev/null)" || true
+  [ -n "${exe:-}" ] || { echo "It could not be started. See the Cloud Run job '$job' in the console."; return 1; }
+  echo "Running in container $exe ..." >&2
+  while :; do
+    state="$(gc run jobs executions describe "$exe" --region "$REGION" --format 'value(status.completionTime,status.failedCount)')"
+    [ -z "$(echo "$state" | cut -f1)" ] && [ -z "$(echo "$state" | cut -f2)" ] || break
+    sleep 3
+  done
+  sleep 5     # logs arrive a moment after the container ends
+  gc logging read "resource.type=cloud_run_job AND labels.\"run.googleapis.com/execution_name\"=$exe AND logName:run.googleapis.com" \
+    --order asc --limit 500 --freshness 1h --format 'value(textPayload)'
+  [ -z "$(echo "$state" | cut -f2)" ]
+}

@@ -1,0 +1,17 @@
+# In the cloud the container signs in as itself. On a laptop, set BQ_TOKEN to a short-lived pass (scripts/warehouse.sh).
+viralswarm:
+  target: "{{ 'laptop' if env_var('BQ_TOKEN', '') else 'cloud' }}"
+  outputs:
+    cloud: &same
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', 'none') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'swarm') }}"
+      location: "{{ env_var('BQ_LOCATION', 'us-central1') }}"
+      threads: 6
+      maximum_bytes_billed: 1000000000      # one query can never cost more than about half a cent
+      job_execution_timeout_seconds: 120
+    laptop:
+      <<: *same
+      method: oauth-secrets
+      token: "{{ env_var('BQ_TOKEN', '') }}"

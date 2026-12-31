@@ -1,0 +1,129 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: "{{ env_var('BQ_RAW', 'swarm_raw') }}"
+    tables:
+      - name: events
+        description: Written by the Pub/Sub subscription swarm-events-to-bigquery. No code of ours writes here.
+        config:
+          loaded_at_field: publish_time
+          freshness:                      # stories are scored every five minutes, so silence means something broke
+            warn_after: { count: 20, period: minute }
+            error_after: { count: 2, period: hour }
+
+models:
+  - name: events
+    description: One row per thing that happened. Holds no name, address, headline, message or private minimum.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: happened_at
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [lead opened, lead moved, brand checked, decision, message sent, offer, contract signed, model call,
+                         story found, story alarm, story passed, scored, gap, alert]
+      - name: lead_id
+        data_tests:
+          - relationships:
+              arguments: { to: ref('leads'), field: lead_id }
+
+  - name: leads
+    description: One row per lead, from the first signal to the last signature.
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: opened_at
+        data_tests: [not_null]
+
+  - name: calls
+    description: One row per call to an AI model, at its final cost.
+    columns:
+      - name: call_id
+        data_tests: [unique, not_null]
+      - name: cost_usd
+        data_tests: [not_null]
+
+  - name: funnel
+    description: How many leads reach each step, and how fast.
+    columns:
+      - name: step
+        data_tests: [not_null]
+
+  - name: brands
+    description: Fit, offers and wins of each brand.
+    columns:
+      - name: brand_id
+        data_tests: [unique, not_null]
+
+  - name: costs
+    description: AI spending by day, model and job.
+
+  - name: days
+    description: One row per day of running.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: an_event_delivered_twice_counts_once
+    model: events
+    given:
+      - input: source('raw', 'events')
+        format: sql
+        rows: |
+          select json '{"id": 7, "at": "2026-12-31T10:00:00+00:00", "kind": "scored", "lead_id": null, "data": {}}' as data,
+                 timestamp '2026-12-31 10:00:05' as publish_time, 'a' as message_id
+          union all
+          select json '{"id": 7, "at": "2026-12-31T10:00:00+00:00", "kind": "scored", "lead_id": null, "data": {}}',
+                 timestamp '2026-12-31 10:00:09', 'b'
+          union all
+          select json '{"id": 8, "at": "2026-12-31T10:01:00.5+00:00", "kind": "lead opened", "lead_id": 3, "data": {}}',
+                 timestamp '2026-12-31 10:01:05', 'c'
+    expect:
+      rows:
+        - { event_id: 7, kind: scored, lead_id: null }
+        - { event_id: 8, kind: lead opened, lead_id: 3 }
+
+  - name: a_later_step_counts_for_the_ones_before
+    model: funnel
+    given:
+      - input: ref('leads')
+        format: sql
+        rows: |
+          select 1 as lead_id, false as live, 2 as brands_that_fit, true as message_approved, true as message_sent, true as joined,
+                 false as offers_opened, true as chosen, false as signed, 1.0 as hours_to_send, 5.0 as hours_to_join,
+                 cast(null as float64) as hours_to_offers, 30.0 as hours_to_choice, cast(null as float64) as hours_to_sign
+          union all select 2, false, 0, false, false, false, false, false, false, null, null, null, null, null
+    expect:
+      rows:
+        - { step_no: 1, leads: 2, percent_of_all: 100 }
+        - { step_no: 2, leads: 1, percent_of_all: 50 }
+        - { step_no: 3, leads: 1, percent_of_all: 50 }
+        - { step_no: 4, leads: 1, percent_of_all: 50 }
+        - { step_no: 5, leads: 1, percent_of_all: 50 }
+        - { step_no: 6, leads: 1, percent_of_all: 50 }
+        - { step_no: 7, leads: 1, percent_of_all: 50 }
+        - { step_no: 8, leads: 0, percent_of_all: 0 }
+
+  - name: hours_follow_the_deals_own_clock
+    description: One real hour at normal speed, then one real minute at 240 times normal speed, makes five hours.
+    model: leads
+    given:
+      - input: ref('events')
+        format: sql
+        rows: |
+          select 1 as event_id, timestamp '2026-12-31 10:00:00' as happened_at, 'lead opened' as kind, 1 as lead_id,
+                 json '{"live": false, "story_id": null}' as info
+          union all select 2, timestamp '2026-12-31 11:00:00', 'lead moved', 1, json '{"stage": "send", "speed": 1}'
+          union all select 3, timestamp '2026-12-31 11:01:00', 'lead moved', 1, json '{"stage": "opt-in", "speed": 240}'
+          union all select 4, timestamp '2026-12-31 11:01:00', 'lead moved', 1, json '{"stage": "sign", "outcome": "signed", "speed": 240}'
+      - input: ref('calls')
+        format: sql
+        rows: select 1 as call_id, 1 as lead_id, 0.25 as cost_usd
+    expect:
+      rows:
+        - { lead_id: 1, joined: true, signed: true, hours_to_send: 1.0, hours_to_join: 5.0, hours_to_sign: 5.0, ai_cost_usd: 0.25 }

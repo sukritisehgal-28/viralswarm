@@ -7,6 +7,9 @@ __pycache__/
 .DS_Store
 # Terraform state holds the database password.
 infra/.terraform/
+warehouse/target/
+warehouse/logs/
+warehouse/.user.yml
 infra/*.tfstate*
 .tools/
 replay/
