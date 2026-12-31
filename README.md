@@ -1,7 +1,10 @@
 # viralswarm
 
 Finds people, pets and memes going viral, matches them to brands, and takes a deal to a signed contract.
-See [BUILD_PLAN.md](BUILD_PLAN.md) for the design. **This is step 4 of 7.**
+The whole project is in this repo: code, infrastructure, design and research.
+
+- **Built so far:** everything from spotting a viral moment to a first message that a person approves.
+- **Next:** brand offers and the contract, which are simulated for now. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
 
 | Part | State |
 |---|---|

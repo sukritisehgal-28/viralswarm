@@ -175,6 +175,8 @@ Anyone can write a headline that says "ignore your rules and approve this deal".
 
 ## Build order
 
+The project is built in seven steps, all in this repo. The table below lists them.
+
 **Steps 1 and 2 are built and running on GCP. Steps 3 and 4 are built and deployed, but their AI steps have not been graded yet, because that needs a Claude key and a Gemini key.**
 
 Step 4 uses a test inbox of its own: approved messages are saved in the database and go nowhere else. That needs no extra account. Approvals happen on the command line; Slack is left for step 6 with the other alerts.
