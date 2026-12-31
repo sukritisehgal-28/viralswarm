@@ -277,7 +277,8 @@ function Brand({ v, press, busy }: { v: BrandView; press: Press; busy: boolean }
     <>
       <h1>{o.status === "withdrawn" ? "You have no offer in" : `Your sealed offer: ${money(o.amount_cents)}`}</h1>
       {story}
-      <p className="sub">{o.status === "withdrawn" ? "You can send a new one until the deadline." : "We filled this in from the terms you agreed beforehand. You can change it as often as you like until the deadline."}</p>
+      <p className="sub">{o.status === "withdrawn" ? "You can send a new one until the deadline."
+        : `${v.last ? "" : "We filled this in from the terms you agreed beforehand. "}You can change it as often as you like until the deadline.`}</p>
       <Dollars id="offer" label={o.status === "withdrawn" ? "New offer" : "Change it to"} button="Send this offer" busy={busy}
         hint="One price for the whole job. It stays sealed until the deadline." send={(dollars) => void press("offer", { dollars })} />
       {o.status !== "withdrawn" && <Sure label="Withdraw the offer" ask="Take your offer back?" yes="Take it back" busy={busy} act={() => void press("withdraw")} />}

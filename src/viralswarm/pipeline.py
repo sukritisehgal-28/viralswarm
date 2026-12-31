@@ -466,11 +466,9 @@ def build(pool: ConnectionPool, cfg: Settings, checkpointer: Any, ai: Claude | N
     def tell_companies(st: State):
         """The creator has said yes, so more companies may hear that somebody is open to offers. You approve the texts."""
         case, moment, companies = st["case"], st["moment"], load("prospects")
-        if case.get("live"):
-            fits = {k: (n, f"you care about {why}") for k, (n, why) in fit.closest(". ".join(headlines(case)), companies).items()}
-        else:
-            shared = {c["id"]: brandside.listed(sorted(set(moment["tags"]) & set(c["interests"]))) for c in companies}
-            fits = {c["id"]: (s.shared_interests(moment, c), f"you both have {shared[c['id']]} in common") for c in companies}
+        near = fit.closest(". ".join(headlines(case) if case.get("live") else [case["title"], *moment["tags"]]), companies)
+        fits = {c["id"]: (near[c["id"]][0] if case.get("live") else s.shared_interests(moment, c),
+                          f"you care about {near[c['id']][1]}") for c in companies}
         with pool.connection() as conn:
             brandside.draft(conn, cfg, st["lead_id"], moment, fits, cfg.min_closeness if case.get("live") else cfg.min_fit)
 

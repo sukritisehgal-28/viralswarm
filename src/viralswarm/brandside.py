@@ -54,13 +54,13 @@ def letter(company: dict, topics: list[str], why: str) -> tuple[str, str, str]:
              "Don't want to hear from us again? Press \"Never write to us\" on that page.\n\n"
              "[TEST: this company is made up. This message goes to a test inbox and to nobody else.]")
     first = (
-        f"Hi {company['contact']['role']} at {name},\n\n"
+        f"Hi {name} team,\n\n"
         f"A clip about {about} is spreading right now, and the person behind it has agreed to hear paid offers for one short "
-        f"video. It could suit {name}: {why}.\n\n"
+        f"video. We thought of {name} because {why}.\n\n"
         "How it works: every brand sends one sealed offer, and the creator picks one or none. They are 18 or over, they keep the "
-        "last word on the idea, and there is no exclusivity. You learn who it is once you have made an offer.\n\n"
+        "last word on the idea, and there is no exclusivity. You learn which clip it is once your offer is in.\n\n"
         f"Offers close within a day of this message. The page shows the exact time.\n\n{links}")
-    again = (f"Hi {company['contact']['role']} at {name},\n\nOffers for the clip about {about} close soon. "
+    again = (f"Hi {name} team,\n\nOffers for the clip about {about} close soon. "
              f"This is our only reminder.\n\n{links}")
     return f"A creator is open to offers today, and {name} could fit", first, again
 
