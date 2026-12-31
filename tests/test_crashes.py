@@ -15,6 +15,9 @@ from test_pipeline import YES, start
 from viralswarm import pipeline
 from viralswarm.listeners import run_bluesky
 
+# Starting a second Python takes a few seconds here, and up to a minute on Cloud Build's small machine.
+pytestmark = pytest.mark.timeout(300)
+
 KILLED = """
 import os, signal, sys
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -49,7 +52,7 @@ with Saver.from_conn_string(url) as saver, make_pool(url) as pool:
 
 def kill_while_sending(cfg, lead, when):
     done = subprocess.run([sys.executable, "-c", KILLED, cfg.database_url, str(lead), when],
-                          check=False, capture_output=True, text=True, timeout=40)
+                          check=False, capture_output=True, text=True, timeout=120)
     assert done.returncode == -9, done.stderr[-2000:]                       # killed, not finished
 
 
