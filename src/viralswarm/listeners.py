@@ -113,6 +113,14 @@ def links_and_tags(record: dict) -> tuple[list[str], set[str]]:
     return links, set(sorted(tags)[:10])
 
 
+def is_import(record: dict, at: datetime) -> bool:
+    """A post written over a day before it arrived. Somebody is moving an old account, which can be 30 times all the real posts."""
+    try:
+        return at - datetime.fromisoformat(record["createdAt"]) > timedelta(days=1)
+    except (KeyError, TypeError, ValueError):        # the date comes from the sender, so it can be missing or nonsense
+        return False
+
+
 @dataclass
 class Bucket:
     start: datetime
@@ -120,6 +128,7 @@ class Bucket:
     whole: bool                       # False when we joined part-way through
     authors: dict = field(default_factory=lambda: defaultdict(set))
     posts: dict = field(default_factory=lambda: defaultdict(int))
+    imported: int = 0
 
     def add(self, author: str, tags: set[str]) -> None:
         for term in ("*", *tags):
@@ -188,6 +197,9 @@ class BlueskyRecorder:
             self.pending.append(("DELETE FROM signals WHERE source = 'bluesky' AND external_id = %s", (ext,)))
             return
         record = ev.get("record") or {}
+        if ev["operation"] == "create" and is_import(record, at):
+            self.bucket.imported += 1
+            return
         links, tags = links_and_tags(record)
         if ev["operation"] == "create":
             self.bucket.add(author, tags)
@@ -220,7 +232,8 @@ class BlueskyRecorder:
             if rows := self.bucket.rows():
                 await cur.executemany(UPSERT_COUNT, rows)
             await cur.execute(SAVE_CURSOR, ("bluesky", str(nxt.first_seq), at))
-        log.info("bluesky bucket %s: %d authors", self.bucket.start, len(self.bucket.authors["*"]))
+        log.info("bluesky bucket %s: %d authors, %d posts, %d old ones skipped", self.bucket.start,
+                 len(self.bucket.authors["*"]), self.bucket.posts["*"], self.bucket.imported)
         self.bucket = nxt
 
 

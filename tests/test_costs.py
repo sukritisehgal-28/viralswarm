@@ -11,11 +11,11 @@ from viralswarm import costs
 
 @pytest.fixture
 def busy(pool):
-    """One day of listening: 1,000 posts came in, 40 were kept, 4 stories were grouped and one passed."""
+    """One day of listening: 900 accounts sent 1,000 posts, 100 articles came in, 40 were kept, 4 stories were grouped and one passed."""
     with pool.connection() as c:
         c.execute("INSERT INTO score_runs VALUES (now() - interval '1 day', 1, 2, 3, 0, 0, 7, 10)")
         c.execute("INSERT INTO term_counts VALUES ('bluesky', '*', now() - interval '2 hours', 900, 1000), "
-                  "('bluesky', 'cats', now() - interval '2 hours', 5, 7), ('bluesky', '*', now() - interval '3 days', 900, 5000)")
+                  "('bluesky', 'cats', now() - interval '2 hours', 5, 7), ('gdelt', '*', now() - interval '2 hours', 30, 100), ('bluesky', '*', now() - interval '3 days', 900, 5000)")
         for i in range(41):                                          # the last one is older than the first scoring run
             c.execute("INSERT INTO signals (source, external_id, kind, author_hash, body, url, observed_at) VALUES "
                       "('gdelt', %s, 'article', 'x', %s, 'u', now() - %s * interval '1 day')", (str(i), "x" * 100, 0.5 if i < 40 else 3))

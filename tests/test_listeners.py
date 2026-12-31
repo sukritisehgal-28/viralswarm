@@ -35,12 +35,12 @@ def test_tiktok_id_gives_its_creation_time():
     assert parse_video(VIDEO).created_at.date().isoformat() == "2024-08-06"
 
 
-def ev(seq, did, minute=0, op="create", rkey=None, link=None, tag=None, text="hi"):
+def ev(seq, did, minute=0, op="create", rkey=None, link=None, tag=None, text="hi", written=None):
     e = {"$type": "x#commit", "seq": seq, "did": did, "time": (T0 + timedelta(minutes=minute)).isoformat(),
          "operation": op, "collection": "app.bsky.feed.post", "rkey": rkey or f"r{seq}"}
     if op != "delete":
         feats = ([{"uri": link}] if link else []) + ([{"tag": tag}] if tag else [])
-        e["record"] = {"text": text, "facets": [{"features": feats}]}
+        e["record"] = {"text": text, "facets": [{"features": feats}]} | ({"createdAt": written} if written else {})
     return e
 
 
@@ -113,3 +113,14 @@ def test_repeated_events_are_counted_once(cfg, pool):
     record(cfg, [ev(1, "z"), first, again, ev(12, "b", minute=11), ev(20, "c", minute=20)])
     got = one(pool, "SELECT authors, posts FROM term_counts WHERE term = '*'")
     assert got == {"authors": 2, "posts": 2}
+
+
+def test_old_posts_that_are_uploaded_again_are_not_news(cfg, pool):
+    old, fresh = "2024-03-01T10:00:00.000Z", (T0 - timedelta(hours=3)).isoformat()
+    moved = [ev(12 + i, "mover", minute=10, tag="demure", link=VIDEO, written=old) for i in range(50)]
+    odd = [ev(70 + i, f"odd{i}", minute=11, written=w) for i, w in enumerate(("soon", "2024-03-01T10:00:00", 7))]
+    record(cfg, [ev(1, "z"), ev(11, "a", minute=10, written=fresh), *moved, *odd, ev(90, "c", minute=20)])
+    assert one(pool, "SELECT authors, posts FROM term_counts WHERE term = '*'") == {"authors": 4, "posts": 4}
+    assert one(pool, "SELECT count(*) n FROM signals")["n"] == 0
+    record(cfg, [ev(91, "mover", op="update", rkey="r12", link=VIDEO, written=old)])           # an edit is still an edit
+    assert one(pool, "SELECT count(*) n FROM signals")["n"] == 1

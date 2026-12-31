@@ -59,12 +59,16 @@ def price(model: str, tokens_in: float, tokens_out: float) -> float:
 
 
 def counts(conn) -> dict:
-    """Counted over the last seven days, or since scoring began. Everything is per day."""
+    """Counted over the last seven days, or since scoring began. Everything is per day.
+
+    An account counts once in ten minutes, however much it posts. So `received` is the least that came in, and one account
+    that uploads its whole history does not make the comparison look better.
+    """
     c = conn.execute("""
         WITH span AS (SELECT min(at) AS since FROM score_runs WHERE at > now() - interval '7 days'),
              days AS (SELECT since, extract(epoch FROM now() - since) / 86400 AS n FROM span)
         SELECT since, n::float8 AS days,
-          (SELECT coalesce(sum(posts), 0) FROM term_counts WHERE term = '*' AND bucket >= since)::float8 AS received,
+          (SELECT coalesce(sum(CASE source WHEN 'bluesky' THEN authors ELSE posts END), 0) FROM term_counts WHERE term = '*' AND bucket >= since)::float8 AS received,
           (SELECT count(*) FROM signals WHERE observed_at >= since AND source NOT LIKE 'replay-%')::float8 AS kept,
           (SELECT avg(octet_length(body)) FROM signals WHERE observed_at >= since AND source NOT LIKE 'replay-%')::float8 AS item_bytes,
           (SELECT count(*) FROM stories WHERE first_seen >= since)::float8 AS stories,

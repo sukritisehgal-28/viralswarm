@@ -323,7 +323,7 @@ def costs_cmd():
         except ValueError as e:
             out.print(str(e))
             return
-    out.print(f"Counted over {seen['days']:.1f} days, per day: {seen['received']:,.0f} posts and articles came in, {seen['kept']:,.0f} were kept, "
+    out.print(f"Counted over {seen['days']:.1f} days, per day: at least {seen['received']:,.0f} posts and articles came in, {seen['kept']:,.0f} were kept, "
               f"{seen['stories']:,.1f} stories were grouped, {seen['passed']:.1f} passed the gate.", markup=False)
     t = Table("Way to find a story", "Model", "Calls a day", "Tokens a day", "Cost a day", "Basis", title="Finding the stories")
     for w in ways:
