@@ -9,5 +9,5 @@ use() { gc run jobs update swarm --region "$REGION" --image "$1" >/dev/null 2>&1
 use "$1"
 if scripts/cloud.sh eval all; then exit 0; fi
 use "$2"
-echo "The new version does worse on the labelled cases, so nothing was changed. The old version is still running."
+echo "The new version did not pass the labelled cases (see above), so the old one was put back and nothing else was changed."
 exit 1
