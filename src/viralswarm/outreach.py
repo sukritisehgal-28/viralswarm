@@ -113,7 +113,8 @@ Rules:
 - Don't need an employer's permission: no uniforms, vehicles or premises of the person's workplace.
 - Animals are never dressed up, startled, chased or fed anything unsafe.
 - Two people at most, one phone, under two hours, no stunts, no famous music, and don't reuse the original clip.
-- The brand is clearly visible or named, but it is not a product launch.
+- The brand is clearly visible or named, but it is not a product launch. It has only what "sells" and "good_fit" say: never \
+give it an app, a product or a feature they don't mention.
 - No prices, no promise of views, followers or going viral, no links or addresses.
 
 Fields, with the most words allowed in each:
@@ -124,7 +125,7 @@ Fields, with the most words allowed in each:
 - brand_role ({LIMITS['brand_role']}): what the brand does in the story.
 - gain ({LIMITS['gain']}): what the person gets beyond money.
 - message ({LIMITS['message']}): a first message to the person, or the animal's owner. Warm, specific and plain. Say which \
-brand is behind it, that it would be paid, and that the idea is theirs to change or refuse."""
+brand is behind it, that it would be paid, and, in these words, that the idea is theirs "to change or refuse"."""
 
 
 def public_brand(brand: dict) -> dict:
@@ -154,7 +155,7 @@ MONEY = re.compile(r"[$£€]\s?\d|\b\d[\d,.]*\s?(?:dollars|pounds|euros|usd|gbp
 LINK = re.compile(r"https?://|www\.|\S+@\S+", re.IGNORECASE)
 PROMISE = re.compile(r"\bguarantee\w*|\bgo(?:ing)? viral\b|\b(?:more|extra|new|bring|get|gain|boost|grow)\W+(?:\w+\W+){0,3}"
                      r"(?:views|followers|fans|reach|likes)\b", re.IGNORECASE)
-FREE = re.compile(r"\b(?:change|refuse|say no|turn (?:it|this) down|veto|decline)\b", re.IGNORECASE)
+FREE = re.compile(r"\b(?:change|tweak|refuse|reject|say no|pass on|turn (?:(?:it|this|us) )?down|veto|decline)\b", re.IGNORECASE)
 
 
 def broken_rules(idea: Idea, person: str, brand: dict) -> list[str]:

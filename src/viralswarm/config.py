@@ -26,7 +26,8 @@ class Settings(BaseSettings):
     lead_cap_usd: float = 0.50           # room for one Gemini idea and one rewrite; most leads use far less
     day_cap_usd: float = 1.00
     max_new_leads: int = 5               # at most this many new stories per run
-    writer_thinking: str = "medium"      # low, medium or high. More thinking costs more
+    # low, medium or high. On medium, one idea in three spent its whole limit on thinking and was cut off (2 January 2027).
+    writer_thinking: str = "low"
 
     # Deals. Live leads have no public source for someone's ordinary views, so opening offers assume this many.
     assumed_views: int = 60_000

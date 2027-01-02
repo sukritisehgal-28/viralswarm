@@ -32,7 +32,7 @@ def test_a_request_is_not_stored_and_the_key_is_only_in_a_header(pool, cfg):
     assert r.headers["x-goog-api-key"] == "test-key-123"
     assert "test-key-123" not in r.content.decode()
     assert body["store"] is False and body["model"] == "gemini-4-carbon"
-    assert body["generation_config"] == {"thinking_level": "medium", "max_output_tokens": 12_000}
+    assert body["generation_config"] == {"thinking_level": "low", "max_output_tokens": 12_000}
     assert body["response_format"]["schema"]["properties"]["shots"]["maxItems"] == 4
     assert "tools" not in body
 
@@ -166,6 +166,15 @@ def test_ordinary_wording_is_left_alone():
     assert broken(message=IDEA["message"].replace("made our week", "went viral for a good reason")) == []
 
 
+@pytest.mark.parametrize("words", ["yours to tweak or turn down", "yours to shape, or pass on", "yours to reject", "yours to refuse"])
+def test_plain_ways_to_say_no_are_understood(words):
+    assert broken(message=IDEA["message"].replace("yours to change or refuse", words)) == []
+
+
+def test_the_writer_is_told_not_to_invent_a_product_for_the_brand():
+    assert "never give it an app, a product or a feature they don't mention" in outreach.WRITER
+
+
 def test_the_terms_and_the_ad_label_do_not_come_from_the_writer():
     idea = outreach.Idea(**IDEA)
     subject, body = outreach.letter(A, idea)
@@ -188,4 +197,5 @@ def test_the_writer_can_be_graded_without_a_claude_key(pool, cfg, capsys):
     text = capsys.readouterr().out
     assert "Dolores Pruitt for Company A" in text and "no problem found" in text
     assert "the brand is not visible in the video" in text
+    assert text.count("Its message was: ") == 2                         # the two that had to be written again
     assert one(pool, "SELECT count(*) n FROM llm_calls")["n"] == 5

@@ -116,6 +116,8 @@ def run_writer(writer: Gemini, ai: Claude | None, brands: list[dict], out) -> bo
                 out.print(f"Attempt {attempt}: {'; '.join(fix) or 'no problem found'}", markup=False)
                 if not fix:
                     break
+                if attempt == 1:                # the text that was turned down, so that a wrong rule shows up too
+                    out.print(f"  Its message was: {idea.message}", markup=False)
         except (NoAnswer, NotReady, CapReached, Busy, anthropic.APIError) as e:
             out.print(f"Stopped: {type(e).__name__}: {str(e)[:200]}", markup=False)
             good = False
