@@ -114,7 +114,7 @@ Rules for short-lived containers:
 
 Use Cloud Run jobs, not VMs. Cloud Run bills each job container for [at least one minute](https://cloud.google.com/run/pricing). About 450 a month should fit the free tier, while one per signal (about 30,000) would cost roughly $18 a month before it. Containers don't change token use.
 
-**Token cost:** the one measured Gemini run cost about 19 cents an idea with the thinking level at high. The pipeline uses medium, which should cost less but has not been measured. One call can cost at most about 25 cents, because its output is capped at 12,000 tokens including thinking. The Haiku checks are modelled at about a cent a lead. The identifier reads links that were already recorded, so it needs no paid web search. `scripts/cloud.sh costs` shows how many calls there really are, and replaces each estimated size with the logged one after the first real call.
+**Token cost:** an idea costs about 1.1 cents with the thinking level at low, measured over six real calls. High cost about 19 cents in one run by hand. Medium was the first choice, but one of three ideas spent its whole limit on thinking and was never written. One call can cost at most about 25 cents, because its output is capped at 12,000 tokens including thinking. The Haiku checks are modelled at about a cent a lead. The identifier reads links that were already recorded, so it needs no paid web search. `scripts/cloud.sh costs` shows how many calls there really are, and replaces each estimated size with the logged one after the first real call. Only calls with a step's latest instructions count.
 
 ## Stack
 
@@ -184,13 +184,13 @@ Anyone can write a headline that says "ignore your rules and approve this deal".
 
 The project is built in seven steps, all in this repo. The table below lists them.
 
-**All seven steps are built and running on GCP. Two things wait for keys that only the owner can store. The AI steps (steps 3 and 4, and the one call in step 5 that names a message's topic) have not been graded, because that needs a Claude key and a Gemini key. HubSpot needs one too.**
+**All seven steps are built and running on GCP. Two things wait for keys that only the owner can store. The Haiku checks (steps 3 and 4, and the one call in step 5 that names a message's topic) have not been graded, because that needs a Claude key. HubSpot needs one too. The writer was tested with real Gemini calls on 2 January 2027: the last six ideas kept every rule on the first try.**
 
 Step 7 differs from the plan in three ways:
 
 - **HubSpot has been tested only against a stand-in** that follows its documentation. The container that talks to HubSpot is created once a key is stored.
 - **The messages to companies are fixed texts that code fills in.** A model would add cost and risk to three sentences that hardly change.
-- **The cost comparison counts what arrives and what gets through, but estimates the tokens** until the first real model call. Each line of its table says which it is.
+- **The cost comparison counts what arrives and what gets through, but estimates the tokens** of every step that has not been called yet. Each line of its table says which it is.
 
 Measuring turned up a mistake. One Bluesky account uploading its old posts again made up 97% of the new posts in a 40-second sample, so the first count was more than six times too high. The listener now skips posts written over a day before they arrive. Alarms were never affected, because they count different people.
 
@@ -254,6 +254,6 @@ I can't create accounts or enter keys for you. Keys go in Google Secret Manager,
 | 1 | GCP project with billing on | Under $1 a day at list prices; new accounts get a $300, 90-day trial |
 | 2 | Bluesky API key, only to replay older posts | Metered; limits not checked |
 | 3 | Claude API key, stored with `scripts/key.sh claude` | $5 minimum credit; set a monthly limit in the Console |
-| 4 | Gemini API key with billing on, stored with `scripts/key.sh gemini` | About 19 cents an idea when measured; set a spending cap in AI Studio |
+| 4 | Gemini API key with billing on, stored with `scripts/key.sh gemini` | About 1.1 cents an idea when measured; set a spending cap in AI Studio |
 | 6 | None. Optional: an email address or a Slack channel for the alerts | Free |
 | 7 | HubSpot developer test account, its service key stored with `scripts/key.sh hubspot` | Free. A test account ends after 90 days without use |

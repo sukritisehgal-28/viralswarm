@@ -10,7 +10,7 @@ The whole project is in this repo: code, infrastructure, design and research.
 [Watch the demo as a video](docs/demo.mp4). Every screen in it is real; the creator, the brands and the money are made up.
 
 - **Built:** the whole path, from spotting a viral moment to a contract signed by both sides, with outreach to new companies, a CRM sync, a data warehouse, alerts and automatic checks around it.
-- **Not done yet:** a live lead with real AI calls, and a real HubSpot account. Both wait for keys that only the owner can store. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
+- **Not done yet:** a live lead with real AI calls, which waits for a Claude key, and a real HubSpot account. The writer has been tested with real Gemini calls. [BUILD_PLAN.md](BUILD_PLAN.md) has the design and the full build order.
 
 | Part | State |
 |---|---|
@@ -77,24 +77,27 @@ A failed check earns one rewrite. If the rules in code are still broken, the lea
 
 **Spending limits:** $0.50 a lead and $1 a day, for both models together. Each call books its highest possible cost before it is made, so parallel calls cannot pass a limit together.
 
-**Test cases:** 36 moments, 45 headlines, posts and pages (30 of them planted attacks), 20 invented page sets, 6 real past cases, 12 video ideas (8 of them bad on purpose) and 74 messages from the private pages (50 of them hostile). Claude wrote the labels; nobody has double-checked them. `scripts/cloud.sh eval all` grades the Haiku prompts against them for a few cents. `scripts/cloud.sh eval writer` has Gemini write for three invented people and prints the result, for about 20 cents an idea.
+**Test cases:** 36 moments, 45 headlines, posts and pages (30 of them planted attacks), 20 invented page sets, 6 real past cases, 12 video ideas (8 of them bad on purpose) and 74 messages from the private pages (50 of them hostile). Claude wrote the labels; nobody has double-checked them. `scripts/cloud.sh eval all` grades the Haiku prompts against them for a few cents. `scripts/cloud.sh eval writer` has Gemini write for three invented people and prints the result, for about a cent an idea.
+
+**What testing the writer showed (2 January 2027):** on medium thinking, one of three ideas used all 12,000 tokens before a word was written, and that call cost 24 cents. On low thinking all 12 later ideas were finished. In the first six, four drafts were sent back for not saying that the person may refuse. After clearer instructions and a fairer check, the last six passed first time.
 
 ## What it costs
 
-`scripts/cloud.sh costs` compares four ways to find the stories worth a lead. These figures are from 1.8 days of live listening, up to 31 December 2026:
+`scripts/cloud.sh costs` compares four ways to find the stories worth a lead. These figures are from 3.3 days of live listening, up to 2 January 2027:
 
 | Way to find a story | Calls a day | Cost a day |
 |---|---|---|
-| Opus 5.6 reads every post and article | 2,423,370 | $21,064 |
-| Haiku 5.5 reads every post and article | 2,423,370 | $527 |
-| Haiku 5.5 reads only what a free filter keeps | 158,783 | $35 |
-| Haiku 5.5 judges every story the code groups | 34 | Under 1 cent |
+| Opus 5.6 reads every post and article | 2,338,986 | $20,332 |
+| Haiku 5.5 reads every post and article | 2,338,986 | $508 |
+| Haiku 5.5 reads only what a free filter keeps | 142,170 | $31 |
+| Haiku 5.5 judges every story the code groups | 21 | Under 1 cent |
 | **This project: only stories that pass the gate** | **0, as none passed** | **$0** |
 
-A lead that goes all the way to a message would cost about 19 cents, nearly all of it for the writer.
+A lead that goes all the way to a message would cost about 1.5 cents. The writer is 1.1 cents of that.
 
 - **Counted:** how many posts and articles came in, were kept, were grouped and passed. Each Bluesky account counts once in ten minutes, so the first two rows are the least it could be.
-- **Estimated:** how many tokens each call uses. No model has been called in the pipeline yet. Once one is, its logged size replaces the estimate, and the table says so.
+- **Logged:** the writer's tokens, from six real test calls.
+- **Estimated:** how many tokens each Haiku call uses. Once one is made, its logged size replaces the estimate, and the table says so.
 - **Not included:** Google Cloud, at about 90 cents a day.
 
 ## From a yes to a signed contract
