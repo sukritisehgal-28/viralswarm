@@ -58,6 +58,15 @@ def test_logged_calls_replace_the_estimates_and_live_ones_come_first(busy):
     assert "logged tokens" in ways[-1].basis
 
 
+def test_calls_made_with_older_instructions_do_not_count(busy):
+    with busy.connection() as c:
+        for prompt, o, ago in (("old", 12_000, 2), ("new", 300, 1), ("new", 500, 0)):
+            c.execute("INSERT INTO llm_calls (stage, model, input_tokens, output_tokens, cost_usd, prompt, at) "
+                      "VALUES ('eval writer','m',1000,%s,0.01,%s, now() - %s * interval '1 hour')", (o, prompt, ago))
+    write = next(c for c in costs.compare(busy)[2] if c.step == "write")
+    assert (write.tokens_out, write.basis) == (400, "2 test calls")
+
+
 def test_fewer_calls_beat_a_cheaper_model(busy):
     ways = costs.compare(busy)[1]
     assert ways[0].usd > ways[2].usd > ways[3].usd > ways[4].usd > ways[5].usd

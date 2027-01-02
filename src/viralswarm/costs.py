@@ -17,7 +17,7 @@ OPUS = "claude-opus-5-6"
 RATES = PRICES | {OPUS: (4.00, 20.00)}      # Opus is never called. It is here for the comparison only
 BYTES_PER_TOKEN = 4                         # a common rule of thumb for English
 SHORT_ANSWER = 300                          # tokens out of one check, with a little thinking
-WRITER_OUT = 9_000                          # from one run by hand on high thinking, which cost about 19 cents
+WRITER_OUT = 400                            # from ten test calls on low thinking
 # The steps of one live lead: which instructions, which form to fill in, and what it reads.
 STEPS = {
     "guard": (HAIKU, judge.GUARD, judge.Guard, "headlines"), "screen": (HAIKU, judge.SCREEN, judge.Moment, "headlines"),
@@ -86,10 +86,15 @@ def counts(conn) -> dict:
 
 
 def one_lead(conn, seen: dict) -> list[Call]:
-    """Every model call of a lead that goes all the way to a message. Real calls first, then test calls, then an estimate."""
+    """Every model call of a lead that goes all the way to a message. Real calls first, then test calls, then an estimate.
+
+    Only calls made with a step's latest instructions count, because other instructions cost something else.
+    """
     logged = {}
-    for r in conn.execute("SELECT stage, lead_id IS NOT NULL AS live, count(*) AS n, avg(input_tokens)::float8 AS i, "
-                          "avg(output_tokens)::float8 AS o FROM llm_calls WHERE model <> 'stub' AND output_tokens > 0 "
+    for r in conn.execute("WITH calls AS (SELECT *, first_value(prompt) OVER (PARTITION BY stage ORDER BY at DESC, id DESC) AS latest "
+                          "FROM llm_calls WHERE model <> 'stub') "
+                          "SELECT stage, lead_id IS NOT NULL AS live, count(*) AS n, avg(input_tokens)::float8 AS i, "
+                          "avg(output_tokens)::float8 AS o FROM calls WHERE output_tokens > 0 AND prompt IS NOT DISTINCT FROM latest "
                           "GROUP BY 1, 2 ORDER BY 2"):
         if step := r["stage"] if r["live"] else FROM_TESTS.get(r["stage"]):
             logged[step] = (r["i"], r["o"], f"{r['n']} {'live' if r['live'] else 'test'} calls")
